@@ -1,0 +1,933 @@
+<title>مسابقه مهر مادر</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Lalezar&family=Vazirmatn:wght@300..800&display=swap">
+<style>
+/* Layout concept: RTL page where the journey map IS the contest. A winding five-station path sits above
+   an arena card that plays each stage (quiz, matching, true/false, letter, timed final). Eight-pointed star motif. */
+:root {
+  --font-display: 'Lalezar', 'Vazirmatn', Tahoma, sans-serif;
+  --font-body: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif;
+  --font-callig: 'Aref Ruqaa', 'Vazirmatn', serif;
+
+  --bg: #F1FAF7;
+  --surface: #FFFFFF;
+  --surface-2: #E2F3ED;
+  --fg: #0E2B26;
+  --muted: #46695F;
+  --line: #C5E3D8;
+  --primary: #0B6B58;
+  --on-primary: #FFFFFF;
+  --accent: #13A596;
+  --accent-text: #0B7A6C;
+  --ok: #0B7A4B;
+  --err: #B3261E;
+
+  --hero-a: #04302A;
+  --hero-b: #0A6A5C;
+  --hero-c: #1CB8A8;
+  --hero-fg: #F0FFFB;
+  --hero-soft: rgba(240, 255, 251, 0.8);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #061D19; --surface: #0B2C26; --surface-2: #0F3830; --fg: #E4F6F1; --muted: #97C2B6;
+    --line: #1B4A41; --primary: #2DD4BF; --on-primary: #03231E; --accent: #2DD4BF;
+    --accent-text: #4FE0CC; --ok: #6EE7A8; --err: #FF8A80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #061D19; --surface: #0B2C26; --surface-2: #0F3830; --fg: #E4F6F1; --muted: #97C2B6;
+  --line: #1B4A41; --primary: #2DD4BF; --on-primary: #03231E; --accent: #2DD4BF;
+  --accent-text: #4FE0CC; --ok: #6EE7A8; --err: #FF8A80;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.9; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.app { overflow-x: clip; }
+.wrap {
+  max-width: 1100px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3, h4, p { margin: 0; }
+h1, h2, h3 { text-wrap: balance; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- header ---------- */
+.site-header { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 40; background: var(--bg); border-bottom: 1px solid var(--line); }
+.site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 10px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--font-display); font-size: 1.4rem; color: var(--primary); }
+.brand svg { width: 30px; height: 30px; flex: none; }
+.nav { display: flex; align-items: center; gap: 4px; }
+.nav a { text-decoration: none; padding: 6px 12px; border-radius: 999px; font-weight: 500; font-size: .95rem; color: var(--muted); }
+.nav a:hover { background: var(--surface-2); color: var(--fg); }
+.nav .btn { margin-inline-start: 8px; color: var(--on-primary); }
+.nav .btn:hover { background: var(--primary); color: var(--on-primary); }
+@media (max-width: 760px) { .nav a:not(.btn) { display: none; } }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 22px; border-radius: 999px; border: 2px solid transparent;
+  background: var(--primary); color: var(--on-primary);
+  font: 700 1rem/1.6 var(--font-body); text-decoration: none; cursor: pointer;
+  transition: transform .15s ease;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-light { background: var(--hero-fg); color: var(--hero-a); }
+.btn-ghost { background: transparent; color: var(--hero-fg); border-color: rgba(240, 255, 251, .55); }
+.btn-outline { background: transparent; color: var(--primary); border-color: var(--primary); }
+.btn[disabled] { opacity: .45; cursor: not-allowed; transform: none; }
+
+/* ---------- hero ---------- */
+.hero {
+  position: relative; overflow: hidden; color: var(--hero-fg);
+  background: linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 62%, var(--hero-c) 100%);
+  padding-block: clamp(2rem, 6vw, 4.2rem);
+}
+.hero-pattern {
+  position: absolute; inset: 0; width: 100%; height: 100%; color: var(--hero-fg); opacity: .13;
+  -webkit-mask-image: linear-gradient(to left, #000 10%, transparent 85%);
+          mask-image: linear-gradient(to left, #000 10%, transparent 85%);
+}
+.hero .wrap { position: relative; display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(1.5rem, 4vw, 3rem); align-items: center; }
+.bismillah { font-family: var(--font-callig); font-size: 1.35rem; color: var(--hero-soft); margin-bottom: 8px; }
+.hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(2.6rem, 8vw, 4.8rem); line-height: 1.2; }
+.hero h1 span { color: #8DF3E4; }
+.hero .lead { margin-top: 14px; font-size: clamp(1.02rem, 2.4vw, 1.18rem); color: var(--hero-soft); max-width: 34em; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.hero-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 22px 0 0; padding: 0; list-style: none; font-size: .95rem; color: var(--hero-soft); }
+.hero-facts li { display: flex; align-items: center; gap: 8px; }
+.hero-facts li::before { content: ""; width: 8px; height: 8px; background: #8DF3E4; transform: rotate(45deg); }
+.emblem-box { display: grid; justify-items: center; gap: 10px; }
+.emblem { width: min(100%, 320px); height: auto; color: var(--hero-fg); }
+.emblem .spin { transform-box: fill-box; transform-origin: center; animation: spin 90s linear infinite; }
+.emblem-caption { font-family: var(--font-callig); font-size: 1.2rem; color: var(--hero-soft); text-align: center; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 820px) {
+  .hero .wrap { grid-template-columns: 1fr; }
+  .emblem-box { order: -1; }
+  .emblem { width: min(52%, 200px); }
+}
+
+/* ---------- sections ---------- */
+section { scroll-margin-top: 4.5rem; }
+.sec { padding-block: clamp(2.5rem, 6vw, 4.5rem); }
+.sec-alt { background: var(--surface-2); }
+.eyebrow { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--accent-text); font-size: .95rem; }
+.eyebrow::before { content: ""; width: 26px; height: 2px; background: var(--accent); }
+h2.title { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.9rem, 4.6vw, 2.8rem); line-height: 1.35; margin-top: 4px; }
+.sec-intro { color: var(--muted); max-width: 42em; margin-top: 8px; }
+
+/* ---------- contest: map ---------- */
+.hud { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 8px 18px; }
+.hud-name { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.hud-score { display: flex; align-items: baseline; gap: 6px; white-space: nowrap; }
+.hud-score b { font-family: var(--font-display); font-weight: 400; font-size: 2rem; line-height: 1.3; color: var(--primary); }
+.hud-score span { color: var(--muted); font-size: .9rem; }
+.map-wrap { padding-bottom: 3.2rem; padding-inline: 4px; }
+.map { position: relative; margin-top: 18px; aspect-ratio: 1000 / 340; }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.track { fill: none; stroke: var(--line); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 1 18; }
+.trail { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset .8s ease; }
+.nodes { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.node { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; }
+.dot {
+  width: clamp(36px, 6vw, 56px); height: clamp(36px, 6vw, 56px); border-radius: 50%;
+  display: grid; place-items: center; font: 800 clamp(1rem, 2.4vw, 1.4rem) var(--font-body);
+  background: var(--surface); border: 3px solid var(--line); color: var(--muted);
+}
+.nl { position: absolute; top: 100%; margin-top: 4px; text-align: center; white-space: nowrap; font-weight: 600; font-size: clamp(.74rem, 1.8vw, .95rem); line-height: 1.5; color: var(--muted); }
+.ns { display: block; font-weight: 700; color: var(--accent-text); font-size: .85em; min-height: 1.5em; }
+.node.current .dot { background: var(--primary); border-color: var(--primary); color: var(--on-primary); box-shadow: 0 0 0 0 var(--accent); animation: pulse 2s ease-out infinite; }
+.node.current .nl { color: var(--fg); }
+.node.done .dot { background: var(--accent); border-color: var(--accent); color: var(--hero-a); }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 60%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
+
+/* ---------- contest: arena ---------- */
+.arena { scroll-margin-top: 5rem; background: var(--surface); border: 1px solid var(--line); border-radius: 24px; padding: clamp(18px, 4vw, 36px); min-height: 280px; }
+.a-head { margin-bottom: 18px; }
+.a-step { color: var(--accent-text); font-weight: 700; font-size: .92rem; }
+.a-title { font-family: var(--font-display); font-weight: 400; font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.4; }
+.a-desc { color: var(--muted); max-width: 44em; }
+.welcome { display: grid; gap: 14px; max-width: 34em; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.chips li { background: var(--surface-2); border-radius: 999px; padding: 2px 14px; font-size: .9rem; font-weight: 600; }
+.field { display: grid; gap: 4px; margin-bottom: 14px; }
+.field label { font-weight: 600; font-size: .95rem; }
+.field input, .letter {
+  width: 100%; font: 500 1rem/1.8 var(--font-body); color: var(--fg); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 12px; padding: 9px 14px;
+}
+.field input:focus-visible, .letter:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.field.bad input { border-color: var(--err); }
+.err { color: var(--err); font-size: .9rem; min-height: 1.3em; }
+
+.q-meta { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: .92rem; font-weight: 600; margin-bottom: 8px; }
+.timer { height: 8px; border-radius: 8px; background: var(--surface-2); overflow: hidden; margin-bottom: 14px; }
+.timer-fill { height: 100%; width: 100%; background: var(--accent); }
+.timer-lbl { color: var(--primary); font-weight: 800; font-size: 1.1rem; }
+.q-prompt { color: var(--muted); font-size: .92rem; }
+.q-text { font-weight: 700; font-size: clamp(1.1rem, 2.6vw, 1.35rem); line-height: 1.8; margin-bottom: 14px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+.opt {
+  text-align: start; font: 500 1rem/1.7 var(--font-body); color: var(--fg); cursor: pointer;
+  background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 10px 16px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0;
+}
+.opt:hover:not([disabled]) { border-color: var(--accent); }
+.opt[disabled] { cursor: default; color: var(--fg); }
+.opt.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--bg)); }
+.opt.wrong { border-color: var(--err); background: color-mix(in srgb, var(--err) 12%, var(--bg)); }
+.mark { font-weight: 800; }
+.opt.right .mark { color: var(--ok); }
+.opt.wrong .mark { color: var(--err); }
+.why { margin-top: 12px; color: var(--muted); }
+.why:empty { margin: 0; }
+.a-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+.match h4 { font-size: .92rem; color: var(--muted); margin-bottom: 2px; }
+.m-col { display: grid; gap: 10px; align-content: start; }
+.m-item { text-align: start; font: 600 1rem/1.6 var(--font-body); color: var(--fg); cursor: pointer; background: var(--bg); border: 2px solid var(--line); border-radius: 14px; padding: 8px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.m-item:hover:not([disabled]) { border-color: var(--accent); }
+.m-item.sel { border-color: var(--primary); background: var(--surface-2); }
+.m-item[disabled] { cursor: default; color: var(--fg); }
+.m-item.right { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, var(--bg)); }
+.m-item.wrong { border-color: var(--err); background: color-mix(in srgb, var(--err) 12%, var(--bg)); }
+.badge { flex: none; min-width: 26px; height: 26px; border-radius: 50%; display: inline-grid; place-items: center; font-size: .85rem; font-weight: 800; background: var(--primary); color: var(--on-primary); }
+.badge:empty { display: none; }
+@media (max-width: 520px) { .match { gap: 10px; } .m-item { padding: 8px 10px; font-size: .92rem; } }
+
+.letter { resize: vertical; min-height: 170px; }
+.l-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.l-chip { font: 500 .88rem/1.6 var(--font-body); color: var(--accent-text); background: var(--surface-2); border: 1px dashed var(--accent); border-radius: 999px; padding: 2px 14px; cursor: pointer; }
+.l-count { color: var(--muted); font-size: .92rem; }
+
+.stage-result { text-align: center; display: grid; gap: 8px; justify-items: center; padding: 14px 0; }
+.big { font-family: var(--font-display); font-size: clamp(2.6rem, 8vw, 4rem); line-height: 1.3; color: var(--primary); }
+
+.final { display: grid; gap: 18px; }
+.final-top { text-align: center; display: grid; gap: 4px; justify-items: center; }
+.tier { display: inline-block; background: var(--surface-2); color: var(--accent-text); font-weight: 800; border-radius: 999px; padding: 2px 18px; }
+.rows { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.rows li { display: grid; grid-template-columns: 7.5rem 1fr 3.4rem; gap: 12px; align-items: center; }
+.bar { height: 10px; border-radius: 10px; background: var(--surface-2); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 10px; }
+.rows .val { font-weight: 700; text-align: left; }
+.res-text { white-space: pre-wrap; margin: 0; font: 500 .95rem/1.9 var(--font-body); background: var(--bg); border: 1px dashed var(--line); border-radius: 14px; padding: 12px 16px; user-select: all; }
+.mom-card { background: linear-gradient(150deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); border-radius: 20px; padding: 20px 22px; }
+.mom-card h4 { font-family: var(--font-callig); font-size: 1.4rem; margin-bottom: 6px; }
+.mom-card p { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--hero-soft); }
+@media (max-width: 520px) { .rows li { grid-template-columns: 5.6rem 1fr 3rem; gap: 8px; font-size: .92rem; } }
+
+/* ---------- rules / about ---------- */
+.about-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: clamp(1.5rem, 4vw, 3rem); margin-top: 22px; align-items: start; }
+.about-text { display: grid; gap: 14px; max-width: 38em; }
+.facts-card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 8px 22px; margin: 0; }
+.facts-card div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px dashed var(--line); }
+.facts-card div:last-child { border-bottom: 0; }
+.facts-card dt { color: var(--muted); }
+.facts-card dd { margin: 0; font-weight: 700; }
+@media (max-width: 820px) { .about-grid { grid-template-columns: 1fr; } }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px 36px; margin: 26px 0 0; padding: 0; list-style: none; }
+.rules li { position: relative; padding-inline-start: 26px; min-width: 0; }
+.rules li::before { content: ""; position: absolute; inset-inline-start: 2px; top: .8em; width: 9px; height: 9px; background: var(--accent); transform: rotate(45deg); }
+
+/* ---------- prizes ---------- */
+.prizes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 26px; }
+.prize { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px; display: grid; gap: 6px; align-content: start; }
+.prize .rank { font-family: var(--font-display); font-size: 1.7rem; line-height: 1.3; }
+.prize p { color: var(--muted); }
+.prize.first { background: linear-gradient(150deg, var(--hero-a), var(--hero-b)); border-color: transparent; color: var(--hero-fg); }
+.prize.first p { color: var(--hero-soft); }
+
+/* ---------- nazr card ---------- */
+.nazr-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1.5rem, 5vw, 3.5rem); align-items: center; }
+.nazr-text { display: grid; gap: 14px; justify-items: start; }
+.bank-card {
+  position: relative; overflow: hidden; width: 100%; max-width: 400px; aspect-ratio: 1.586; justify-self: center;
+  border-radius: 22px; padding: clamp(16px, 4vw, 24px); color: var(--hero-fg);
+  background: linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 60%, var(--hero-c) 100%);
+  display: flex; flex-direction: column; justify-content: space-between;
+  box-shadow: 0 18px 40px -18px rgba(4, 48, 42, .6);
+}
+.bank-card .pat { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .14; }
+.bank-card > *:not(.pat) { position: relative; }
+.bc-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.bc-heyat { font-family: var(--font-display); font-size: clamp(1.2rem, 4vw, 1.6rem); line-height: 1.3; }
+.bc-chip { width: 44px; height: 32px; border-radius: 7px; background: linear-gradient(135deg, #D9FFF8, #7FE6D6); flex: none; }
+.bc-label { font-size: .8rem; color: var(--hero-soft); }
+.bc-num { direction: ltr; text-align: right; font-weight: 700; letter-spacing: .1em; font-size: clamp(1.15rem, 5vw, 1.7rem); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.bc-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; font-weight: 600; }
+.bc-bottom small { display: block; font-weight: 400; font-size: .75rem; color: var(--hero-soft); }
+@media (max-width: 820px) { .nazr-grid { grid-template-columns: 1fr; } }
+
+/* ---------- faq ---------- */
+.faq { margin-top: 22px; display: grid; gap: 10px; max-width: 52em; }
+.faq details { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 4px 20px; }
+.faq summary { cursor: pointer; font-weight: 700; padding: 10px 0; list-style: none; display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; font-size: 1.5rem; color: var(--accent-text); line-height: 1; transition: transform .2s; }
+.faq details[open] summary::after { transform: rotate(45deg); }
+.faq details p { color: var(--muted); padding-bottom: 12px; }
+
+/* ---------- footer ---------- */
+.footer { background: linear-gradient(135deg, var(--hero-a), var(--hero-b)); color: var(--hero-fg); padding-block: 34px; text-align: center; }
+.footer .salam { font-family: var(--font-callig); font-size: 1.5rem; }
+.footer p + p { color: var(--hero-soft); font-size: .92rem; margin-top: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .emblem .spin, .node.current .dot { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+
+<div class="app" dir="rtl" lang="fa">
+
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="مهر مادر، بالای صفحه">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4"><rect x="8" y="8" width="24" height="24"/><rect x="8" y="8" width="24" height="24" transform="rotate(45 20 20)"/></g></svg>
+      مهر مادر
+    </a>
+    <nav class="nav" aria-label="بخش‌های صفحه">
+      <a href="#rules">قوانین</a>
+      <a href="#prizes">جوایز</a>
+      <a href="#nazr">نذورات</a>
+      <a href="#faq">پرسش‌ها</a>
+      <a class="btn" href="#contest">شروع مسابقه</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<section class="hero" aria-labelledby="hero-title">
+  <svg class="hero-pattern" aria-hidden="true">
+    <defs>
+      <pattern id="geo" width="80" height="80" patternUnits="userSpaceOnUse">
+        <g fill="none" stroke="currentColor" stroke-width="1">
+          <rect x="20" y="20" width="40" height="40"/>
+          <rect x="20" y="20" width="40" height="40" transform="rotate(45 40 40)"/>
+          <circle cx="40" cy="40" r="10"/>
+        </g>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#geo)"/>
+  </svg>
+  <div class="wrap">
+    <div>
+      <p class="bismillah">بسم الله الرحمن الرحیم</p>
+      <h1 id="hero-title">مهرِ مادر،<br><span>نورِ زهرا</span></h1>
+      <p class="lead">مسابقه‌ی پنج‌مرحله‌ای ولادت حضرت فاطمه زهرا (س) و روز مادر. از نقشه‌ی پایین پنج ایستگاه را پشت سر بگذارید و امتیاز جمع کنید.</p>
+      <div class="hero-actions">
+        <a class="btn btn-light" href="#contest">شروع مسابقه</a>
+        <a class="btn btn-ghost" href="#nazr">نذورات</a>
+      </div>
+      <ul class="hero-facts">
+        <li>۵ مرحله</li>
+        <li>۱۰۰ امتیاز</li>
+        <li>بدون نیاز به ثبت‌نام</li>
+      </ul>
+    </div>
+    <div class="emblem-box">
+      <svg class="emblem" viewBox="0 0 400 400" role="img" aria-label="نقش ستاره هشت‌پر اسلامی با نام زهرا">
+        <g fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="200" cy="200" r="190" opacity=".45"/>
+          <circle cx="200" cy="200" r="172" stroke-dasharray="2 9" opacity=".7"/>
+          <g class="spin">
+            <rect x="70" y="70" width="260" height="260"/>
+            <rect x="70" y="70" width="260" height="260" transform="rotate(45 200 200)"/>
+          </g>
+          <rect x="105" y="105" width="190" height="190" opacity=".7"/>
+          <rect x="105" y="105" width="190" height="190" transform="rotate(45 200 200)" opacity=".7"/>
+          <circle cx="200" cy="200" r="76" fill="#04302A" fill-opacity=".55"/>
+        </g>
+        <text x="200" y="220" text-anchor="middle" font-size="58" fill="currentColor" style="font-family: var(--font-callig)">زهرا</text>
+      </svg>
+      <p class="emblem-caption">السلام علیک یا فاطمة الزهراء</p>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="contest" aria-labelledby="contest-title">
+  <div class="wrap">
+    <p class="eyebrow">مسابقه</p>
+    <h2 class="title" id="contest-title">نقشه‌ی مسابقه: پنج ایستگاه تا فینال</h2>
+    <p class="sec-intro">هر ایستگاه ۲۰ امتیاز دارد و بازی خودش را دارد. ایستگاه‌ها را به ترتیب پشت سر بگذارید تا به فینال برسید.</p>
+
+    <div class="hud">
+      <span class="hud-name" id="hud-name">نام خود را وارد کنید</span>
+      <span class="hud-score"><b id="hud-total">۰</b><span>از ۱۰۰ امتیاز</span></span>
+    </div>
+
+    <div class="map-wrap">
+      <div class="map" id="map">
+        <svg viewBox="0 0 1000 340" aria-hidden="true">
+          <path class="track" d="M880 210 C 785 210, 785 90, 690 90 C 595 90, 595 210, 500 210 C 405 210, 405 90, 310 90 C 215 90, 215 210, 120 210"/>
+          <path class="trail" id="trail" pathLength="100" d="M880 210 C 785 210, 785 90, 690 90 C 595 90, 595 210, 500 210 C 405 210, 405 90, 310 90 C 215 90, 215 210, 120 210"/>
+        </svg>
+        <ol class="nodes" aria-label="ایستگاه‌های مسابقه">
+          <li class="node current" style="left:88%;top:61.8%"><span class="dot">۱</span><span class="nl">آشنایی<span class="ns"></span></span></li>
+          <li class="node" style="left:69%;top:26.5%"><span class="dot">۲</span><span class="nl">القاب<span class="ns"></span></span></li>
+          <li class="node" style="left:50%;top:61.8%"><span class="dot">۳</span><span class="nl">درست یا غلط<span class="ns"></span></span></li>
+          <li class="node" style="left:31%;top:26.5%"><span class="dot">۴</span><span class="nl">نامه<span class="ns"></span></span></li>
+          <li class="node" style="left:12%;top:61.8%"><span class="dot">۵</span><span class="nl">فینال<span class="ns"></span></span></li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="arena" id="arena"></div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="rules" aria-labelledby="rules-title">
+  <div class="wrap">
+    <p class="eyebrow">درباره مسابقه و قوانین</p>
+    <h2 class="title" id="rules-title">پیش از شروع بخوانید</h2>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>«مهر مادر» در آستانه ولادت حضرت فاطمه زهرا (س)، بانوی نمونه‌ی اسلام، برگزار می‌شود؛ روزی که در تقویم ایران به نام روز مادر ثبت شده است.</p>
+        <p>در پنج مرحله با زندگی و القاب ایشان آشنا می‌شوید، گزاره‌های درست و نادرست را تشخیص می‌دهید، برای مادرتان نامه می‌نویسید و در فینال زمان‌دار امتیاز نهایی را می‌سازید.</p>
+      </div>
+      <dl class="facts-card">
+        <div><dt>مناسبت</dt><dd>۲۰ جمادی‌الثانی</dd></div>
+        <div><dt>تعداد مراحل</dt><dd>۵ مرحله</dd></div>
+        <div><dt>مجموع امتیاز</dt><dd>۱۰۰</dd></div>
+        <div><dt>شیوه شرکت</dt><dd>آنلاین</dd></div>
+      </dl>
+    </div>
+    <ul class="rules">
+      <li>هر مرحله حداکثر ۲۰ امتیاز دارد و مجموع امتیازها ۱۰۰ است.</li>
+      <li>پاسخ هر پرسش پس از ثبت تغییر نمی‌کند.</li>
+      <li>در فینال هر پرسش ۲۰ ثانیه زمان دارد و پس از آن پاسخ نادرست حساب می‌شود.</li>
+      <li>نامه‌ی مرحله‌ی چهارم باید دست‌نوشته‌ی خودتان و دست‌کم ۱۵ کلمه باشد.</li>
+      <li>پیشرفت شما ذخیره نمی‌شود؛ اگر صفحه را ببندید باید از ایستگاه اول شروع کنید.</li>
+      <li>محتوای نامه باید با شأن حضرت زهرا (س) و ارزش‌های خانوادگی هم‌خوان باشد.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec" id="prizes" aria-labelledby="prizes-title">
+  <div class="wrap">
+    <p class="eyebrow">جوایز</p>
+    <h2 class="title" id="prizes-title">هدیه برای برگزیدگان</h2>
+    <div class="prizes">
+      <div class="prize first"><span class="rank">برگزیده اول</span><p>تندیس مسابقه و بسته‌ی هدیه‌ی ویژه</p></div>
+      <div class="prize"><span class="rank">برگزیده دوم</span><p>تندیس مسابقه و بسته‌ی هدیه</p></div>
+      <div class="prize"><span class="rank">برگزیده سوم</span><p>لوح تقدیر و بسته‌ی هدیه</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec sec-alt" id="nazr" aria-labelledby="nazr-title">
+  <div class="wrap nazr-grid">
+    <div class="nazr-text">
+      <p class="eyebrow">نذورات</p>
+      <h2 class="title" id="nazr-title">نذورات خود را اینجا واریز کنید</h2>
+      <p class="sec-intro">نذر و کمک‌های شما را با شماره‌ی کارت هیئت می‌پذیریم. قبول باشد.</p>
+      <button class="btn" type="button" id="copy-card">کپی شماره کارت</button>
+    </div>
+    <div class="bank-card" aria-label="کارت بانکی هیئت">
+      <svg class="pat" aria-hidden="true">
+        <defs>
+          <pattern id="geo2" width="60" height="60" patternUnits="userSpaceOnUse">
+            <g fill="none" stroke="#F0FFFB" stroke-width="1"><rect x="15" y="15" width="30" height="30"/><rect x="15" y="15" width="30" height="30" transform="rotate(45 30 30)"/></g>
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#geo2)"/>
+      </svg>
+      <div class="bc-top"><span class="bc-heyat" id="c-name"></span><span class="bc-chip" aria-hidden="true"></span></div>
+      <div><p class="bc-label">شماره کارت</p><p class="bc-num" id="c-num"></p></div>
+      <div class="bc-bottom"><div><small>به نام</small><span id="c-owner"></span></div><div><small>بانک</small><span id="c-bank"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="faq" aria-labelledby="faq-title">
+  <div class="wrap">
+    <p class="eyebrow">پرسش‌های متداول</p>
+    <h2 class="title" id="faq-title">پاسخ پرسش‌های شما</h2>
+    <div class="faq">
+      <details>
+        <summary>برای شرکت باید ثبت‌نام کنم؟</summary>
+        <p>نه. فقط نام خود را وارد کنید و مسابقه را شروع کنید.</p>
+      </details>
+      <details>
+        <summary>امتیازها چطور حساب می‌شود؟</summary>
+        <p>در سه مرحله هر پاسخ درست ۴ امتیاز دارد. در مرحله‌ی نامه، ۵ امتیاز پایه و به ازای هر ۴ کلمه یک امتیاز دیگر تا سقف ۲۰ می‌گیرید. فینال هم مثل مراحل اول، پنج پرسش ۴ امتیازی دارد.</p>
+      </details>
+      <details>
+        <summary>اگر وسط مسابقه صفحه را ببندم چه می‌شود؟</summary>
+        <p>پیشرفت ذخیره نمی‌شود و باید دوباره از ایستگاه اول شروع کنید.</p>
+      </details>
+      <details>
+        <summary>نتیجه‌ام را چطور به برگزارکنندگان برسانم؟</summary>
+        <p>در پایان مسابقه، دکمه‌ی «کپی نتیجه» متن نتیجه‌ی شما را کپی می‌کند. آن را برای برگزارکنندگان بفرستید.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p class="salam">السلام علیک یا فاطمة الزهراء</p>
+    <p>مسابقه‌ی مهر مادر، ویژه‌ی ولادت حضرت فاطمه زهرا (س) و روز مادر</p>
+  </div>
+</footer>
+
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ===== اطلاعات کارت هیئت: فقط همین‌جا را ویرایش کنید ===== */
+  var HEYAT = {
+    name: 'نام هیئت',
+    owner: 'نام صاحب کارت',
+    bank: 'نام بانک',
+    card: '0000000000000000'   /* ۱۶ رقم، بدون فاصله */
+  };
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fa = function (n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'.charAt(d); }); };
+  function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  /* ---------- smooth in-page links ---------- */
+  $$('a[href^="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href').slice(1);
+      if (id === 'top') { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); return; }
+      var t = document.getElementById(id);
+      if (!t) return;
+      e.preventDefault();
+      t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    });
+  });
+
+  /* ---------- clipboard ---------- */
+  function copyText(text, btn, selEl) {
+    var orig = btn.textContent;
+    function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = orig; }, 2200); }
+    function fallback() {
+      if (selEl) {
+        try { var r = document.createRange(); r.selectNodeContents(selEl); var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } catch (e) { /* ignore */ }
+      }
+      done('متن انتخاب شد، کپی کنید');
+    }
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done('کپی شد ✓'); }, fallback);
+        return;
+      }
+    } catch (e) { /* fall through */ }
+    fallback();
+  }
+
+  /* ---------- nazr card ---------- */
+  (function () {
+    var digits = String(HEYAT.card).replace(/\D/g, '');
+    $('#c-name').textContent = HEYAT.name;
+    $('#c-owner').textContent = HEYAT.owner;
+    $('#c-bank').textContent = HEYAT.bank;
+    var num = $('#c-num');
+    num.textContent = fa(digits.replace(/(\d{4})(?=\d)/g, '$1 '));
+    $('#copy-card').addEventListener('click', function () { copyText(digits, this, num); });
+  })();
+
+  /* ---------- contest data ---------- */
+  var STAGES = [
+    { label: 'آشنایی', full: 'آشنایی با بانوی نور', desc: 'پنج پرسش چهارگزینه‌ای. هر پاسخ درست ۴ امتیاز دارد.', type: 'choice',
+      items: [
+        { q: 'نام مادر حضرت زهرا (س) کدام است؟', o: ['آمنه بنت وهب', 'خدیجه کبری (س)', 'فاطمه بنت اسد', 'ام‌سلمه'], a: 1,
+          why: 'حضرت خدیجه کبری (س) نخستین همسر پیامبر اکرم (ص) و مادر حضرت زهرا (س) بودند.' },
+        { q: 'پدر حضرت زهرا (س) کیست؟', o: ['حضرت ابراهیم (ع)', 'امام علی (ع)', 'پیامبر اکرم حضرت محمد (ص)', 'ابوطالب'], a: 2,
+          why: 'حضرت زهرا (س) دختر پیامبر اکرم (ص) و حضرت خدیجه (س) است.' },
+        { q: 'ولادت حضرت زهرا (س) در کدام روز تقویم قمری است؟', o: ['۲۰ جمادی‌الثانی', '۱۷ ربیع‌الاول', '۱۳ رجب', '۱۵ شعبان'], a: 0,
+          why: 'این روز در تقویم ایران، روز مادر و روز زن نیز نام گرفته است.' },
+        { q: 'تسبیح حضرت زهرا (س) روی هم چند ذکر دارد؟', o: ['۹۹', '۳۳', '۱۰۰', '۱۱۴'], a: 2,
+          why: '۳۴ بار الله‌اکبر، ۳۳ بار الحمدلله و ۳۳ بار سبحان‌الله؛ جمعاً ۱۰۰ ذکر.' },
+        { q: 'دو فرزند پسر حضرت زهرا (س) که امامان شیعه‌اند، کدام‌اند؟',
+          o: ['امام حسن و امام حسین (ع)', 'امام حسین و امام سجاد (ع)', 'امام حسن و امام رضا (ع)', 'امام علی و امام حسین (ع)'], a: 0,
+          why: 'امام حسن مجتبی (ع) و امام حسین (ع) فرزندان حضرت زهرا (س) و امام علی (ع) هستند.' }
+      ] },
+    { label: 'القاب', full: 'جورچین القاب', desc: 'هر لقب را به معنی‌اش وصل کنید. هر جفت درست ۴ امتیاز دارد.', type: 'match',
+      pairs: [
+        { t: 'زهرا', m: 'درخشان و تابان' },
+        { t: 'صدیقه', m: 'بسیار راستگو' },
+        { t: 'مبارکه', m: 'پربرکت' },
+        { t: 'محدثه', m: 'فرشتگان با او سخن می‌گفتند' },
+        { t: 'ام‌ابیها', m: 'مادرِ پدرش' }
+      ],
+      order: [2, 4, 0, 3, 1] },
+    { label: 'درست یا غلط', full: 'درست یا غلط', desc: 'پنج گزاره. هر پاسخ درست ۴ امتیاز دارد.', type: 'choice', prompt: 'آیا این گزاره درست است؟',
+      items: [
+        { q: 'حضرت زهرا (س) همسر امام حسن (ع) بودند.', o: ['درست', 'نادرست'], a: 1, why: 'ایشان همسر امام علی (ع) بودند.' },
+        { q: 'روز ولادت حضرت زهرا (س) در ایران، روز مادر نام‌گذاری شده است.', o: ['درست', 'نادرست'], a: 0, why: 'روز ۲۰ جمادی‌الثانی در ایران روز مادر است.' },
+        { q: 'در تسبیح حضرت زهرا (س)، ذکر «الحمدلله» ۳۴ بار گفته می‌شود.', o: ['درست', 'نادرست'], a: 1, why: 'الله‌اکبر ۳۴ بار و الحمدلله و سبحان‌الله هر کدام ۳۳ بار گفته می‌شود.' },
+        { q: 'لقب «ام‌ابیها» یعنی «مادرِ پدرش».', o: ['درست', 'نادرست'], a: 0, why: 'این لقب به مهر و مراقبت ایشان از پدر اشاره دارد.' },
+        { q: 'پیامبر اکرم (ص) درباره‌ی ایشان فرمودند: «فاطمه پاره‌ی تن من است.»', o: ['درست', 'نادرست'], a: 0, why: 'این حدیث مشهور درباره‌ی جایگاه حضرت زهرا (س) نقل شده است.' }
+      ] },
+    { label: 'نامه', full: 'نامه‌ای به مادر', desc: 'دست‌کم ۱۵ کلمه برای مادرتان بنویسید. ۵ امتیاز پایه و به ازای هر ۴ کلمه یک امتیاز دیگر، تا سقف ۲۰.', type: 'letter' },
+    { label: 'فینال', full: 'فینال زمان‌دار', desc: 'پنج پرسش، هرکدام ۲۰ ثانیه. هر پاسخ درست ۴ امتیاز دارد.', type: 'choice', timed: 20,
+      items: [
+        { q: 'همسر حضرت زهرا (س) کیست؟', o: ['امام حسن (ع)', 'امام علی (ع)', 'امام حسین (ع)', 'حضرت عباس (ع)'], a: 1, why: 'حضرت زهرا (س) همسر امام علی (ع) بودند.' },
+        { q: 'نام خطبه‌ی معروف حضرت زهرا (س) در مسجد النبی چیست؟', o: ['خطبه‌ی غدیر', 'خطبه‌ی شقشقیه', 'خطبه‌ی فدکیه', 'خطبه‌ی منا'], a: 2, why: 'خطبه‌ی فدکیه را ایشان در مسجد النبی ایراد کردند.' },
+        { q: 'ذکر نخست تسبیح حضرت زهرا (س) چند بار تکرار می‌شود؟', o: ['۳۳ بار الله‌اکبر', '۳۴ بار الله‌اکبر', '۳۳ بار سبحان‌الله', '۳۴ بار الحمدلله'], a: 1, why: 'تسبیح با ۳۴ بار الله‌اکبر آغاز می‌شود.' },
+        { q: 'کدام یک از این بزرگواران فرزند حضرت زهرا (س) نیست؟', o: ['امام حسن (ع)', 'حضرت زینب (س)', 'امام حسین (ع)', 'حضرت عباس (ع)'], a: 3, why: 'حضرت عباس (ع) فرزند امام علی (ع) و حضرت ام‌البنین (س) است.' },
+        { q: 'حضرت زهرا (س) در کدام شهر به دنیا آمدند؟', o: ['مدینه', 'مکه', 'کوفه', 'طائف'], a: 1, why: 'ولادت ایشان در مکه‌ی مکرمه بود.' }
+      ] }
+  ];
+  var PER_STAGE = 20;
+
+  var state = { name: '', cur: 0, scores: [null, null, null, null, null], letter: '' };
+  var arena = $('#arena'), nodes = $$('.node'), trail = $('#trail');
+  var hudName = $('#hud-name'), hudTotal = $('#hud-total');
+  var timerId = null, ready = false;
+
+  function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+  function total() { return state.scores.reduce(function (a, s) { return a + (s || 0); }, 0); }
+  function doneCount() { return state.scores.filter(function (s) { return s != null; }).length; }
+
+  function updateHud() {
+    hudName.textContent = state.name ? 'بازیکن: ' + state.name : 'نام خود را وارد کنید';
+    hudTotal.textContent = fa(total());
+    nodes.forEach(function (li, i) {
+      var done = state.scores[i] != null;
+      var current = !done && i === state.cur && state.cur < STAGES.length;
+      li.classList.toggle('done', done);
+      li.classList.toggle('current', current);
+      $('.dot', li).textContent = done ? '✓' : fa(i + 1);
+      $('.ns', li).textContent = done ? fa(state.scores[i]) + ' از ' + fa(PER_STAGE) : '';
+    });
+    trail.style.strokeDashoffset = String(100 - Math.min(doneCount(), 4) * 25);
+  }
+
+  function render(fn) {
+    stopTimer();
+    arena.innerHTML = '';
+    fn();
+    if (ready) {
+      var top = arena.getBoundingClientRect().top;
+      if (top < 70 || top > window.innerHeight * 0.75) arena.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+  }
+
+  function stageHead(i) {
+    var s = STAGES[i], w = el('div', 'a-head');
+    w.appendChild(el('p', 'a-step', 'مرحله ' + fa(i + 1) + ' از ' + fa(STAGES.length)));
+    w.appendChild(el('h3', 'a-title', s.full));
+    w.appendChild(el('p', 'a-desc', s.desc));
+    return w;
+  }
+
+  /* ---------- welcome ---------- */
+  function renderWelcome() {
+    render(function () {
+      var box = el('div', 'welcome');
+      box.appendChild(el('h3', 'a-title', 'آماده‌اید؟'));
+      box.appendChild(el('p', 'a-desc', 'پنج ایستگاه و صد امتیاز در انتظار شماست. نامتان را بنویسید و شروع کنید.'));
+      var chips = el('ul', 'chips');
+      STAGES.forEach(function (s, i) { chips.appendChild(el('li', null, fa(i + 1) + '. ' + s.label)); });
+      box.appendChild(chips);
+      var form = document.createElement('form'); form.noValidate = true;
+      var field = el('div', 'field');
+      var lab = el('label', null, 'نام شما'); lab.htmlFor = 'f-name';
+      var inp = document.createElement('input'); inp.id = 'f-name'; inp.type = 'text'; inp.autocomplete = 'name'; inp.maxLength = 40;
+      var err = el('span', 'err'); err.setAttribute('role', 'alert');
+      field.appendChild(lab); field.appendChild(inp); field.appendChild(err);
+      var go = el('button', 'btn', 'شروع مسابقه'); go.type = 'submit';
+      form.appendChild(field); form.appendChild(go);
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var v = inp.value.trim();
+        if (v.length < 2) { err.textContent = 'نام خود را وارد کنید.'; field.classList.add('bad'); inp.focus(); return; }
+        state.name = v; state.cur = 0; ready = true;
+        updateHud();
+        startStage(0);
+      });
+      box.appendChild(form);
+      arena.appendChild(box);
+    });
+  }
+
+  function startStage(i) {
+    state.cur = i; updateHud();
+    var s = STAGES[i];
+    if (s.type === 'choice') runChoice(i);
+    else if (s.type === 'match') runMatch(i);
+    else runLetter(i);
+  }
+
+  /* ---------- result of a stage ---------- */
+  function finishStage(i, score) {
+    stopTimer();
+    state.scores[i] = score; state.cur = i + 1; updateHud();
+    render(function () {
+      var box = el('div', 'stage-result');
+      box.appendChild(el('p', 'a-step', 'پایان مرحله ' + fa(i + 1) + ': ' + STAGES[i].full));
+      box.appendChild(el('p', 'big', fa(score) + ' از ' + fa(PER_STAGE)));
+      box.appendChild(el('p', 'a-desc', score >= 16 ? 'عالی بود!' : score >= 10 ? 'خوب بود. ادامه بدهید.' : 'مهم این است که ادامه می‌دهید.'));
+      var last = i === STAGES.length - 1;
+      var b = el('button', 'btn', last ? 'مشاهده نتیجه نهایی' : 'رفتن به ایستگاه ' + fa(i + 2)); b.type = 'button';
+      b.addEventListener('click', function () { if (last) renderFinal(); else startStage(i + 1); });
+      box.appendChild(b);
+      arena.appendChild(box);
+      b.focus({ preventScroll: true });
+    });
+  }
+
+  /* ---------- choice (quiz, true/false, timed final) ---------- */
+  function runChoice(i) {
+    var st = STAGES[i], idx = 0, ok = 0;
+    function show() {
+      render(function () {
+        arena.appendChild(stageHead(i));
+        var q = st.items[idx];
+        var meta = el('div', 'q-meta');
+        meta.appendChild(el('span', null, 'پرسش ' + fa(idx + 1) + ' از ' + fa(st.items.length)));
+        var timerBar = null, timerLbl = null;
+        if (st.timed) { timerLbl = el('span', 'timer-lbl', fa(st.timed)); meta.appendChild(timerLbl); }
+        arena.appendChild(meta);
+        if (st.timed) { var tr = el('div', 'timer'); timerBar = el('div', 'timer-fill'); tr.appendChild(timerBar); arena.appendChild(tr); }
+        if (st.prompt) arena.appendChild(el('p', 'q-prompt', st.prompt));
+        arena.appendChild(el('p', 'q-text', q.q));
+        var opts = el('div', 'opts');
+        var why = el('p', 'why'); why.setAttribute('role', 'status');
+        var actions = el('div', 'a-actions');
+        var nextBtn = el('button', 'btn', idx === st.items.length - 1 ? 'پایان مرحله' : 'پرسش بعد'); nextBtn.type = 'button'; nextBtn.hidden = true;
+        var buttons = q.o.map(function (txt, oi) {
+          var b = el('button', 'opt'); b.type = 'button';
+          b.appendChild(el('span', null, txt));
+          var m = el('span', 'mark'); m.setAttribute('aria-hidden', 'true'); b.appendChild(m);
+          b.addEventListener('click', function () { settle(oi); });
+          opts.appendChild(b);
+          return b;
+        });
+        function settle(oi) {
+          stopTimer();
+          buttons.forEach(function (b) { b.disabled = true; });
+          var right = oi === q.a;
+          if (oi >= 0) {
+            buttons[oi].classList.add(right ? 'right' : 'wrong');
+            $('.mark', buttons[oi]).textContent = right ? '✓' : '✗';
+          }
+          if (!right) { buttons[q.a].classList.add('right'); $('.mark', buttons[q.a]).textContent = '✓'; }
+          if (right) ok++;
+          why.textContent = (oi < 0 ? 'زمان تمام شد. ' : right ? 'درست است. ' : 'پاسخ درست: ' + q.o[q.a] + '. ') + q.why;
+          nextBtn.hidden = false;
+          nextBtn.focus({ preventScroll: true });
+        }
+        nextBtn.addEventListener('click', function () {
+          idx++;
+          if (idx < st.items.length) show(); else finishStage(i, ok * 4);
+        });
+        actions.appendChild(nextBtn);
+        arena.appendChild(opts); arena.appendChild(why); arena.appendChild(actions);
+        if (st.timed) {
+          var t0 = Date.now();
+          timerId = setInterval(function () {
+            var left = Math.max(0, st.timed - (Date.now() - t0) / 1000);
+            timerBar.style.width = (left / st.timed * 100) + '%';
+            timerLbl.textContent = fa(Math.ceil(left));
+            if (left <= 0) { stopTimer(); settle(-1); }
+          }, 100);
+        }
+      });
+    }
+    show();
+  }
+
+  /* ---------- matching ---------- */
+  function runMatch(i) {
+    var st = STAGES[i], n = st.pairs.length;
+    var pairOf = {}, sel = null, locked = false;
+    render(function () {
+      arena.appendChild(stageHead(i));
+      var hint = el('p', 'q-prompt', 'روی یک لقب بزنید، سپس معنی آن را انتخاب کنید. برای تغییر، دوباره روی لقب بزنید.');
+      arena.appendChild(hint);
+      var grid = el('div', 'match');
+      var tcol = el('div', 'm-col'), mcol = el('div', 'm-col');
+      tcol.appendChild(el('h4', null, 'لقب'));
+      mcol.appendChild(el('h4', null, 'معنی'));
+      var tBtns = [], mBtns = [];
+      st.pairs.forEach(function (p, ti) {
+        var b = el('button', 'm-item'); b.type = 'button';
+        b.appendChild(el('span', null, fa(ti + 1) + '. ' + p.t));
+        var bd = el('span', 'badge'); bd.setAttribute('aria-hidden', 'true'); b.appendChild(bd);
+        b.addEventListener('click', function () {
+          if (locked) return;
+          if (pairOf[ti] != null) delete pairOf[ti];
+          sel = sel === ti ? null : ti;
+          refresh();
+        });
+        tcol.appendChild(b); tBtns.push(b);
+      });
+      st.order.forEach(function (mi) {
+        var b = el('button', 'm-item'); b.type = 'button';
+        b.appendChild(el('span', null, st.pairs[mi].m));
+        var bd = el('span', 'badge'); bd.setAttribute('aria-hidden', 'true'); b.appendChild(bd);
+        b.addEventListener('click', function () {
+          if (locked) return;
+          if (sel == null) { hint.textContent = 'ابتدا یک لقب را انتخاب کنید.'; return; }
+          Object.keys(pairOf).forEach(function (k) { if (pairOf[k] === mi) delete pairOf[k]; });
+          pairOf[sel] = mi; sel = null;
+          refresh();
+        });
+        mcol.appendChild(b); mBtns[mi] = b;
+      });
+      grid.appendChild(tcol); grid.appendChild(mcol);
+      arena.appendChild(grid);
+      var why = el('p', 'why'); why.setAttribute('role', 'status');
+      var actions = el('div', 'a-actions');
+      var submit = el('button', 'btn', 'ثبت پاسخ'); submit.type = 'button'; submit.disabled = true;
+      var nextBtn = el('button', 'btn', 'پایان مرحله'); nextBtn.type = 'button'; nextBtn.hidden = true;
+      actions.appendChild(submit); actions.appendChild(nextBtn);
+      arena.appendChild(why); arena.appendChild(actions);
+
+      function refresh() {
+        tBtns.forEach(function (b, ti) {
+          $('.badge', b).textContent = pairOf[ti] != null ? '✓' : '';
+          b.classList.toggle('sel', sel === ti);
+        });
+        mBtns.forEach(function (b, mi) {
+          var owner = null;
+          Object.keys(pairOf).forEach(function (k) { if (pairOf[k] === mi) owner = Number(k); });
+          $('.badge', b).textContent = owner != null ? fa(owner + 1) : '';
+        });
+        submit.disabled = Object.keys(pairOf).length < n;
+      }
+      var correct = 0;
+      submit.addEventListener('click', function () {
+        locked = true; submit.hidden = true;
+        var wrongs = [];
+        tBtns.forEach(function (b) { b.disabled = true; });
+        mBtns.forEach(function (b) { b.disabled = true; });
+        st.pairs.forEach(function (p, ti) {
+          var mi = pairOf[ti];
+          if (mi === ti) { correct++; mBtns[mi].classList.add('right'); }
+          else { mBtns[mi].classList.add('wrong'); tBtns[ti].classList.add('wrong'); wrongs.push(p.t + ': ' + p.m); }
+        });
+        tBtns.forEach(function (b, ti) { if (pairOf[ti] === ti) b.classList.add('right'); });
+        why.textContent = wrongs.length
+          ? correct === 0 ? 'پاسخ‌های درست: ' + wrongs.join('، ') + '.' : fa(correct) + ' جفت درست بود. پاسخ‌های درست برای بقیه: ' + wrongs.join('، ') + '.'
+          : 'همه‌ی جفت‌ها درست بود.';
+        nextBtn.hidden = false; nextBtn.focus({ preventScroll: true });
+      });
+      nextBtn.addEventListener('click', function () { finishStage(i, correct * 4); });
+    });
+  }
+
+  /* ---------- letter to mother ---------- */
+  var MIN_WORDS = 15;
+  function wordCount(t) { t = t.trim(); return t ? t.split(/\s+/).length : 0; }
+  function letterScore(w) { return w < MIN_WORDS ? 0 : Math.min(PER_STAGE, 5 + Math.floor(w / 4)); }
+  function runLetter(i) {
+    render(function () {
+      arena.appendChild(stageHead(i));
+      var ta = document.createElement('textarea');
+      ta.className = 'letter'; ta.id = 'f-letter'; ta.rows = 7; ta.maxLength = 1200;
+      ta.placeholder = 'مادر عزیزم…'; ta.setAttribute('aria-label', 'متن نامه به مادر');
+      ta.value = state.letter || '';
+      var chips = el('div', 'l-chips');
+      ['مادرم، از تو ممنونم که ', 'بزرگ‌ترین درسی که از تو آموختم ', 'خاطره‌ی من از مهربانی تو ', 'برایت آرزو می‌کنم '].forEach(function (c) {
+        var b = el('button', 'l-chip', c.trim() + '…'); b.type = 'button';
+        b.addEventListener('click', function () {
+          ta.value = (ta.value.trim() ? ta.value.replace(/\s*$/, ' ') : '') + c;
+          ta.focus(); upd();
+        });
+        chips.appendChild(b);
+      });
+      var count = el('p', 'l-count');
+      var err = el('p', 'err'); err.setAttribute('role', 'alert');
+      var actions = el('div', 'a-actions');
+      var sendBtn = el('button', 'btn', 'ثبت نامه'); sendBtn.type = 'button';
+      actions.appendChild(sendBtn);
+      function upd() {
+        var w = wordCount(ta.value);
+        count.textContent = 'تعداد کلمات: ' + fa(w) + ' (حداقل ' + fa(MIN_WORDS) + ') · امتیاز فعلی: ' + fa(letterScore(w)) + ' از ' + fa(PER_STAGE);
+        if (w >= MIN_WORDS) err.textContent = '';
+      }
+      ta.addEventListener('input', upd);
+      sendBtn.addEventListener('click', function () {
+        var w = wordCount(ta.value);
+        if (w < MIN_WORDS) { err.textContent = 'حداقل ' + fa(MIN_WORDS) + ' کلمه بنویسید. تا اینجا ' + fa(w) + ' کلمه نوشته‌اید.'; ta.focus(); return; }
+        state.letter = ta.value.trim();
+        finishStage(i, letterScore(w));
+      });
+      arena.appendChild(ta); arena.appendChild(chips); arena.appendChild(count); arena.appendChild(err); arena.appendChild(actions);
+      upd();
+    });
+  }
+
+  /* ---------- final ---------- */
+  function renderFinal() {
+    state.cur = STAGES.length; updateHud();
+    var t = total();
+    var tier = t >= 90 ? 'ستاره‌ی درخشان' : t >= 70 ? 'گل یاس' : t >= 50 ? 'جوانه‌ی امید' : 'همراه مهر';
+    var lines = ['نتیجه‌ی مسابقه‌ی مهر مادر', 'نام: ' + state.name, 'امتیاز کل: ' + fa(t) + ' از ' + fa(100)];
+    STAGES.forEach(function (s, i) { lines.push(s.label + ': ' + fa(state.scores[i] || 0) + ' از ' + fa(PER_STAGE)); });
+    var text = lines.join('\n');
+    render(function () {
+      var box = el('div', 'final');
+      var top = el('div', 'final-top');
+      top.appendChild(el('h3', 'a-title', state.name + '، مسابقه را به پایان رساندید'));
+      top.appendChild(el('p', 'big', fa(t) + ' از ' + fa(100)));
+      top.appendChild(el('span', 'tier', 'لقب شما: ' + tier));
+      box.appendChild(top);
+      var rows = el('ul', 'rows');
+      STAGES.forEach(function (s, i) {
+        var li = el('li');
+        li.appendChild(el('span', null, s.label));
+        var bar = el('div', 'bar'); var fill = document.createElement('i'); fill.style.width = ((state.scores[i] || 0) / PER_STAGE * 100) + '%'; bar.appendChild(fill);
+        li.appendChild(bar);
+        li.appendChild(el('span', 'val', fa(state.scores[i] || 0)));
+        rows.appendChild(li);
+      });
+      box.appendChild(rows);
+      box.appendChild(el('p', 'a-desc', 'متن زیر را کپی کنید و برای برگزارکنندگان بفرستید.'));
+      var pre = el('pre', 'res-text', text); box.appendChild(pre);
+      if (state.letter) {
+        var mom = el('div', 'mom-card');
+        mom.appendChild(el('h4', null, 'نامه‌ی شما به مادر'));
+        mom.appendChild(el('p', null, state.letter));
+        box.appendChild(mom);
+      }
+      var actions = el('div', 'a-actions');
+      var cp = el('button', 'btn', 'کپی نتیجه'); cp.type = 'button';
+      cp.addEventListener('click', function () { copyText(text, cp, pre); });
+      actions.appendChild(cp);
+      if (state.letter) {
+        var cl = el('button', 'btn btn-outline', 'کپی نامه'); cl.type = 'button';
+        cl.addEventListener('click', function () { copyText(state.letter, cl, null); });
+        actions.appendChild(cl);
+      }
+      var again = el('button', 'btn btn-outline', 'شروع دوباره'); again.type = 'button';
+      again.addEventListener('click', function () {
+        state = { name: '', cur: 0, scores: [null, null, null, null, null], letter: '' };
+        updateHud(); renderWelcome();
+      });
+      actions.appendChild(again);
+      box.appendChild(actions);
+      arena.appendChild(box);
+    });
+  }
+
+  updateHud();
+  renderWelcome();
+})();
+</script>
