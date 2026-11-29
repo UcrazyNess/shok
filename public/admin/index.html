@@ -1,0 +1,536 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>پنل مدیریت مسابقه</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--primary:#075B35;--secondary:#168653;--gold:#E5B85C;--mother:#F2C6D0;--bg:#FFF8EE;--surface:#fff;--text:#0E2A1D;--muted:#5d7a6b;--line:#e6dcc8;--bad:#b4233f}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.7;background-image:radial-gradient(circle at 10% 20%,rgba(242,198,208,.4),transparent 36%),radial-gradient(circle at 92% 80%,rgba(229,184,92,.18),transparent 34%)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.top{background:var(--primary);color:#fff;display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:4px solid var(--gold)}
+.top img{width:42px;height:42px;border-radius:50%;background:var(--bg);object-fit:contain;padding:3px}
+.top h1{font-size:18px;margin:0;flex:1}
+.top .btn{background:rgba(255,255,255,.14);padding:7px 14px;font-size:14px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5;scrollbar-width:none}
+.tab{white-space:nowrap;border:1.5px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 16px;font-weight:700}
+.tab.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.wrap{max-width:1000px;margin:0 auto;padding:18px 14px 70px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 6px 18px rgba(7,91,53,.06)}
+.btn{border:0;border-radius:12px;padding:10px 18px;font-weight:700;background:var(--primary);color:#fff}
+.btn:hover{background:var(--secondary)}
+.btn.gold{background:var(--gold);color:var(--text)}
+.btn.ghost{background:transparent;color:var(--primary);border:1.5px solid var(--line)}
+.btn.danger{background:var(--bad)}
+.btn.sm{padding:6px 12px;font-size:13px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ic{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;width:36px;height:36px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.bar .grow,.grow{flex:1;min-width:0}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:5px 14px;font-weight:600;font-size:14px}
+.chip.on{background:var(--gold);border-color:var(--gold)}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg)}
+.bar input,.bar select{width:auto}
+label{display:block;font-size:14px;font-weight:700;margin:12px 0 4px}
+.item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin-bottom:8px}
+.item b{display:block}
+.item small{color:var(--muted)}
+.badge{border-radius:99px;padding:1px 12px;font-size:12px;font-weight:700}
+.badge.ACTIVE{background:#d9f2e3;color:#0b6b3a}
+.badge.PENDING{background:#fdf0cc;color:#8a6200}
+.badge.INACTIVE{background:#eee;color:#666}
+.empty{text-align:center;color:var(--muted);padding:30px}
+.err{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-align:center}
+.stat b{display:block;font-size:24px;color:var(--primary)}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* scoreboard */
+.sbbox{padding:6px}
+.sbrow{border-radius:22px;padding:14px;margin-bottom:16px}
+.sbrow h2{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:8px}
+.sbrow.f{background:linear-gradient(135deg,#fbe3e9,#fff4f6);border:1.5px solid var(--mother)}
+.sbrow.m{background:linear-gradient(135deg,#dcefe3,#f4fbf6);border:1.5px solid #b9dcc8}
+.cards{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(132px,1fr);gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x mandatory}
+.sbc{scroll-snap-align:center;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center;position:relative}
+.sbc .medal{font-size:26px;height:34px}
+.av{width:54px;height:54px;border-radius:50%;margin:2px auto 6px;display:grid;place-items:center;font-size:22px;font-weight:800;color:#fff;background:var(--secondary)}
+.f .av{background:#d9738f}
+.nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sc{font-size:24px;font-weight:800;color:var(--primary)}
+.f .sc{color:#a8456a}
+.bar2{display:block;height:6px;background:#eee;border-radius:99px;overflow:hidden;margin-top:6px}
+.bar2 u{display:block;height:100%;background:linear-gradient(90deg,var(--secondary),var(--gold));border-radius:99px}
+.sbc.r1{border-color:var(--gold);box-shadow:0 0 0 3px rgba(229,184,92,.4);transform:translateY(-4px)}
+.sbc.r2{border-color:#c0c7c3}
+.sbc.r3{border-color:#d9a679}
+.sbc.none{border-style:dashed;color:var(--muted);display:grid;place-items:center;min-height:150px}
+.sbbox:fullscreen{background:var(--bg);padding:24px;overflow:auto}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:20;background:rgba(14,42,29,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+.mbox{background:var(--bg);border-radius:20px;border-top:4px solid var(--gold);width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:22px 18px;position:relative}
+.mx{position:absolute;top:10px;left:12px;width:34px;height:34px;border-radius:50%;border:0;background:var(--mother);font-weight:800}
+.mbox h3{margin:0 0 4px}
+.rowx{display:flex;gap:8px;align-items:center;margin-bottom:8px}
+.rowx input[type=radio]{width:auto}
+.rowx input[type=text]{flex:1}
+.tiles{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;direction:rtl}
+.tile{min-width:38px;height:42px;border-radius:10px;border:1.5px solid var(--primary);display:grid;place-items:center;font-weight:800;font-size:20px;color:var(--primary);background:#fff}
+.pager{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px}
+.prog{height:12px;background:var(--mother);border-radius:99px;overflow:hidden;margin:14px 0 4px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--secondary),var(--gold));transition:width .25s}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--primary)}
+.login form{width:100%;max-width:380px}
+.login img{display:block;width:90px;height:90px;border-radius:50%;margin:0 auto 10px;background:var(--bg);padding:6px;object-fit:contain;border:3px solid var(--gold)}
+.toast{position:fixed;inset:auto 16px 18px 16px;margin:auto;max-width:420px;background:var(--text);color:#fff;border-radius:12px;padding:10px 16px;text-align:center;opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s;z-index:30}
+.toast.show{opacity:1;transform:none}
+.toast.error{background:var(--bad)}
+</style>
+</head>
+<body>
+
+<!-- ورود ادمین -->
+<div class="login" id="login">
+  <form class="card" id="loginForm">
+    <img class="logo" src="/assets/logo.png" alt="لوگو">
+    <h2 style="text-align:center;margin:0 0 4px">ورود مدیر</h2>
+    <label for="lu">نام کاربری</label><input id="lu" name="username" required autocomplete="username">
+    <label for="lp">رمز عبور</label><input id="lp" name="password" type="password" required autocomplete="current-password">
+    <p class="err" id="loginErr" style="min-height:22px;margin:8px 0 0"></p>
+    <button class="btn" style="width:100%;margin-top:6px">ورود</button>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <img class="logo" src="/assets/logo.png" alt="لوگو">
+    <h1>پنل مدیریت مسابقه</h1>
+    <button class="btn" id="logoutBtn">خروج</button>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main class="wrap" id="view"></main>
+</div>
+
+<div class="modal hidden" id="modal"><div class="mbox"><button class="mx" id="mx" type="button" aria-label="بستن">✕</button><div id="mbody"></div></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const API = '/api/admin';
+const QT = [
+  { key:'trueFalse',   label:'صحیح / غلط',   path:'true-false' },
+  { key:'multiChoice', label:'چهارگزینه‌ای', path:'multi-choice' },
+  { key:'connections', label:'ارتباط',        path:'connections' },
+  { key:'shortAnswer', label:'پاسخ کوتاه',    path:'short-answer' },
+  { key:'puzzle',      label:'پازل',          path:'puzzles' },
+];
+const STL = { PENDING:'پیش‌نویس', ACTIVE:'فعال', INACTIVE:'غیرفعال' };
+const MED = { 1:'🥇', 2:'🥈', 3:'🥉' };
+const LOGO_FB = 'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#075B35"/><path d="M60 26c-9 11-22 15-22 30 0 10 8 17 22 28 14-11 22-18 22-28 0-15-13-19-22-30z" fill="#E5B85C"/></svg>');
+
+const st = { tab:'sb', qt:'trueFalse', qcat:'', qst:'', cats:[], cpage:1, csearch:'', cstatus:'', ppage:1, psearch:'', pcomp:'', timer:null };
+
+const $ = (s,e=document)=>e.querySelector(s);
+const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fa = n=>Number(n||0).toLocaleString('fa-IR');
+const badge = s=>`<span class="badge ${esc(s)}">${STL[s]||esc(s)}</span>`;
+const findArr = x=>Array.isArray(x)?x:(x&&typeof x==='object'?Object.values(x).reduce((f,v)=>f||findArr(v),null):null);
+const item = r=>{const d=r?.data;return d&&typeof d==='object'&&!Array.isArray(d)?(d.question??d.category??d.puzzle??d.accessCode??d.player??d):d};
+const intOrU = v=>{v=String(v??'').trim();return v===''?undefined:parseInt(v,10)};
+
+let tt;
+function toast(m,type=''){const t=$('#toast');t.textContent=m;t.className=`toast show ${type}`;clearTimeout(tt);tt=setTimeout(()=>t.className='toast',3000)}
+
+async function api(path,{method='GET',body}={}){
+  const res=await fetch(API+path,{method,credentials:'same-origin',headers:body!==undefined?{'Content-Type':'application/json'}:{},body:body!==undefined?JSON.stringify(body):undefined});
+  const data=await res.json().catch(()=>({}));
+  if(res.status===401&&path!=='/login'){showLogin();throw new Error('نشست شما تمام شده است. دوباره وارد شوید.')}
+  if(!res.ok)throw Object.assign(new Error(data.message||`خطا (${res.status})`),{status:res.status});
+  return data;
+}
+
+/* ---------- ورود / خروج ---------- */
+function showLogin(){clearInterval(st.timer);$('#app').classList.add('hidden');$('#login').classList.remove('hidden')}
+async function enter(){
+  $('#login').classList.add('hidden');$('#app').classList.remove('hidden');
+  go(st.tab);
+}
+$('#loginForm').addEventListener('submit',async e=>{
+  e.preventDefault();$('#loginErr').textContent='';
+  const f=new FormData(e.target);
+  try{await api('/login',{method:'POST',body:{username:String(f.get('username')).trim(),password:String(f.get('password'))}});e.target.reset();enter()}
+  catch(err){$('#loginErr').textContent=err.message}
+});
+$('#logoutBtn').addEventListener('click',async()=>{try{await api('/logout',{method:'POST'})}catch{}showLogin()});
+
+/* ---------- تب‌ها ---------- */
+const TABS=[['sb','🏆 اسکوربرد',()=>vScore()],['q','❓ سؤال‌ها',()=>vQuestions()],['cat','🗂 دسته‌بندی‌ها',()=>vCats()],['code','🔑 کدهای ورود',()=>vCodes()],['pl','👥 بازیکنان',()=>vPlayers()],['pub','🚀 انتشار آزمون',()=>vPublish()]];
+function go(tab){
+  st.tab=tab;clearInterval(st.timer);
+  $('#tabs').innerHTML=TABS.map(t=>`<button class="tab ${t[0]===tab?'on':''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
+  $('#view').innerHTML='<div class="empty">در حال بارگذاری…</div>';
+  TABS.find(t=>t[0]===tab)[2]().catch(e=>{$('#view').innerHTML=`<div class="card empty err">${esc(e.message)}</div>`});
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)go(b.dataset.tab)});
+
+/* ---------- مودال ---------- */
+const openModal=h=>{$('#mbody').innerHTML=h;$('#modal').classList.remove('hidden')};
+const closeModal=()=>$('#modal').classList.add('hidden');
+$('#mx').addEventListener('click',closeModal);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ---------- ابزار فرم ---------- */
+const selHTML=(name,map,v)=>`<select name="${name}">${Object.entries(map).map(([k,l])=>`<option value="${k}" ${String(k)===String(v)?'selected':''}>${l}</option>`).join('')}</select>`;
+const catSel=v=>`<select name="categoryId" required><option value="">انتخاب دسته‌بندی…</option>${st.cats.map(c=>`<option value="${esc(c.id)}" ${c.id===v?'selected':''}>${esc(c.title)}</option>`).join('')}</select>`;
+async function loadCats(){const r=await api('/categories');st.cats=(findArr(r)||[]).sort((a,b)=>(a.order??0)-(b.order??0))}
+const catTitle=x=>x.category?.title||st.cats.find(c=>c.id===x.categoryId)?.title||'';
+
+/* ================= اسکوربرد ================= */
+async function allPlayers(){
+  let page=1,tp=1;const out=[];
+  do{const r=await api(`/players?page=${page}&limit=100`);out.push(...(findArr(r)||[]));tp=r.pagination?.totalPages||1;page++}while(page<=tp);
+  return out;
+}
+function sbRow(title,cls,arr){
+  const sorted=arr.slice().sort((a,b)=>(Number(b.score)||0)-(Number(a.score)||0)||String(a.username).localeCompare(String(b.username),'fa')).slice(0,5);
+  const top=Number(sorted[0]?.score)||0;let rk=0,prev=null,h='';
+  for(let i=0;i<5;i++){
+    const p=sorted[i];
+    if(!p){h+='<div class="sbc none">—</div>';continue}
+    const sc=Number(p.score)||0;if(sc!==prev){rk=i+1;prev=sc}
+    h+=`<div class="sbc r${rk}"><div class="medal">${MED[rk]||fa(rk)}</div><div class="av">${esc(String(p.username||'?').trim().charAt(0))}</div><div class="nm" title="${esc(p.username)}">${esc(p.username)}</div><div class="sc">${fa(sc)}</div><i class="bar2"><u style="width:${top?sc/top*100:0}%"></u></i></div>`;
+  }
+  return `<section class="sbrow ${cls}"><h2>${title}</h2><div class="cards">${h}</div></section>`;
+}
+async function vScore(){
+  const pl=await allPlayers();
+  const w=pl.filter(p=>p.gender==='FEMALE'),m=pl.filter(p=>p.gender==='MALE');
+  $('#view').innerHTML=`
+    <div class="bar"><b class="grow" style="font-size:20px">اسکوربرد</b>
+      <button class="btn ghost sm" id="fsBtn">تمام‌صفحه</button><button class="btn sm" id="rfBtn">به‌روزرسانی</button></div>
+    <div class="stats">
+      <div class="stat"><b>${fa(pl.length)}</b><span>کل بازیکنان</span></div>
+      <div class="stat"><b>${fa(w.length)}</b><span>خانم</span></div>
+      <div class="stat"><b>${fa(m.length)}</b><span>آقا</span></div>
+      <div class="stat"><b>${fa(pl.filter(p=>p.completed).length)}</b><span>تکمیل‌شده</span></div>
+    </div>
+    <div class="sbbox" id="sbBox">
+      ${sbRow('🌸 پنج بانوی برتر','f',w)}
+      ${sbRow('🌿 پنج آقای برتر','m',m)}
+    </div>
+    <p class="empty" style="padding:6px">هر ۳۰ ثانیه خودکار به‌روز می‌شود.</p>`;
+  $('#rfBtn').onclick=()=>vScore().catch(e=>toast(e.message,'error'));
+  $('#fsBtn').onclick=()=>$('#sbBox').requestFullscreen?.();
+  clearInterval(st.timer);
+  st.timer=setInterval(()=>{if(st.tab==='sb')vScore().catch(()=>{})},30000);
+}
+
+/* ================= سؤال‌ها ================= */
+async function vQuestions(){
+  await loadCats();
+  const t=QT.find(x=>x.key===st.qt);
+  const q=new URLSearchParams();
+  if(st.qcat)q.set('categoryId',st.qcat);
+  if(st.qst)q.set('status',st.qst);
+  if(t.key==='puzzle')q.set('limit','100');
+  $('#view').innerHTML=`
+    <div class="bar">${QT.map(x=>`<button class="chip ${x.key===st.qt?'on':''}" data-act="qtype" data-v="${x.key}">${x.label}</button>`).join('')}</div>
+    <div class="bar">
+      <select data-f="qcat"><option value="">همهٔ دسته‌ها</option>${st.cats.map(c=>`<option value="${esc(c.id)}" ${c.id===st.qcat?'selected':''}>${esc(c.title)}</option>`).join('')}</select>
+      <select data-f="qst"><option value="">همهٔ وضعیت‌ها</option>${Object.entries(STL).map(([k,l])=>`<option value="${k}" ${k===st.qst?'selected':''}>${l}</option>`).join('')}</select>
+      <span class="grow"></span><button class="btn" data-act="qnew">+ سؤال جدید</button>
+    </div>
+    <div id="list"><div class="empty">در حال بارگذاری…</div></div>`;
+  const r=await api(`/${t.path}?${q}`);
+  const list=findArr(r)||[];
+  $('#list').innerHTML=list.length?list.map(x=>`
+    <div class="item"><div class="grow"><b>${esc(x.title)}</b><small>${esc(catTitle(x))} · ${fa(x.points)} امتیاز · ترتیب ${fa(x.order)}</small></div>
+      ${badge(x.status)}
+      <button class="ic" title="ویرایش" data-act="qedit" data-id="${esc(x.id)}">✏️</button>
+      <button class="ic" title="حذف" data-act="qdel" data-id="${esc(x.id)}">🗑</button></div>`).join('')
+    :'<div class="card empty">سؤالی پیدا نشد.</div>';
+}
+
+const optRow=o=>`<div class="rowx"><input type="radio" name="correctOpt" ${o.isCorrect?'checked':''}><input type="text" placeholder="متن گزینه" value="${esc(o.title)}"><button class="ic" type="button" data-act="rmrow">✕</button></div>`;
+const pairRow=p=>`<div class="rowx"><input type="text" placeholder="سمت راست" value="${esc(p.leftValue)}"><input type="text" placeholder="سمت چپ" value="${esc(p.rightValue)}"><button class="ic" type="button" data-act="rmrow">✕</button></div>`;
+
+function qForm(t,d){
+  const edit=!!d;d=d||{};
+  let extra='';
+  if(t.key==='trueFalse')extra=`<label>پاسخ صحیح</label>${selHTML('correct',{true:'درست',false:'نادرست'},d.correctAnswer??true)}`;
+  if(t.key==='multiChoice'){
+    const o=(d.options?.length?d.options.slice().sort((a,b)=>(a.order??0)-(b.order??0)):[{},{},{},{}]);
+    extra=`<label>گزینه‌ها (دایرهٔ گزینهٔ صحیح را علامت بزنید)</label><div id="rows">${o.map(optRow).join('')}</div><button class="btn ghost sm" type="button" data-act="addopt">+ گزینه</button>`;
+  }
+  if(t.key==='connections'){
+    const p=(d.pairs?.length?d.pairs.slice().sort((a,b)=>(a.order??0)-(b.order??0)):[{},{},{}]);
+    extra=`<label>جفت‌ها</label><div id="rows">${p.map(pairRow).join('')}</div><button class="btn ghost sm" type="button" data-act="addpair">+ جفت</button>`;
+  }
+  if(t.key==='shortAnswer'){
+    let acc=d.acceptedAnswers;if(typeof acc==='string'){try{acc=JSON.parse(acc)}catch{acc=[]}}
+    extra=`<label>پاسخ صحیح</label><input name="correctAnswer" required value="${esc(d.correctAnswer)}">
+      <label>پاسخ‌های جایگزین (هر خط یکی، اختیاری)</label><textarea name="accepted" rows="3">${esc((acc||[]).join('\n'))}</textarea>`;
+  }
+  if(t.key==='puzzle')extra=`<label>کلمهٔ پازل (یک کلمه، بدون فاصله)</label>
+    <input name="answer" id="pzWord" required value="${esc(d.answer)}" placeholder="مثلاً: فاطمه">
+    <div class="tiles" id="pzTiles"></div>
+    <button class="btn ghost sm" type="button" data-act="shuf" style="margin-top:8px">نمایش نمونهٔ حروف بههم‌ریخته</button>
+    <small style="display:block;color:var(--muted);margin-top:4px">بازیکن حروف بههم‌ریختهٔ این کلمه را می‌بیند و باید مرتب کند. این‌جا فقط نمونه است.</small>`;
+  return `<h3>${edit?'ویرایش':'سؤال جدید'}: ${t.label}</h3>
+  <form data-form="q" data-type="${t.key}" ${edit?`data-id="${esc(d.id)}"`:''}>
+    <label>دسته‌بندی</label>${catSel(d.categoryId||d.category?.id)}
+    <label>عنوان سؤال</label><input name="title" required value="${esc(d.title)}">
+    <label>توضیح (اختیاری)</label><textarea name="description" rows="2">${esc(d.description)}</textarea>
+    <label>آدرس تصویر (اختیاری)</label><input name="imageUrl" dir="ltr" value="${esc(d.imageUrl)}">
+    ${extra}
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+      <div><label>امتیاز</label><input name="points" type="number" min="0" value="${esc(d.points)}"></div>
+      <div><label>ترتیب</label><input name="order" type="number" min="0" value="${esc(d.order)}"></div>
+      <div><label>وضعیت</label>${selHTML('status',STL,d.status||'PENDING')}</div>
+    </div>
+    <button class="btn" style="width:100%;margin-top:16px">${edit?'ذخیره تغییرات':'ایجاد سؤال'}</button>
+  </form>`;
+}
+
+function shuffleWord(w){
+  const a=[...w.replace(/\s/g,'')];if(a.length<2)return a;let b;
+  do{b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}}while(b.join('')===a.join(''));
+  return b;
+}
+
+function qPayload(form){
+  const t=QT.find(x=>x.key===form.dataset.type),edit=!!form.dataset.id,f=new FormData(form);
+  const p={categoryId:f.get('categoryId'),title:String(f.get('title')).trim(),status:f.get('status')};
+  const d=String(f.get('description')).trim(),img=String(f.get('imageUrl')).trim();
+  if(d||edit)p.description=d;
+  if(img||edit)p.imageUrl=img;
+  const pts=intOrU(f.get('points')),ord=intOrU(f.get('order'));
+  if(pts!==undefined)p.points=pts;
+  if(ord!==undefined)p.order=ord;
+  if(t.key==='trueFalse')p.correctAnswer=f.get('correct')==='true';
+  if(t.key==='shortAnswer'){
+    p.correctAnswer=String(f.get('correctAnswer')).trim();
+    const acc=String(f.get('accepted')).split('\n').map(s=>s.trim()).filter(Boolean);
+    if(acc.length||edit)p.acceptedAnswers=acc;
+  }
+  if(t.key==='puzzle'){
+    const w=String(f.get('answer')).trim();
+    if(/\s/.test(w))throw new Error('کلمهٔ پازل باید یک کلمه و بدون فاصله باشد.');
+    if(w.length<2)throw new Error('کلمهٔ پازل باید حداقل دو حرف باشد.');
+    p.answer=w;
+  }
+  if(t.key==='multiChoice'){
+    const rows=[...form.querySelectorAll('#rows .rowx')];
+    p.options=rows.map((r,i)=>({title:$('input[type=text]',r).value.trim(),isCorrect:$('input[type=radio]',r).checked,order:i})).filter(o=>o.title);
+    if(p.options.length<2)throw new Error('حداقل دو گزینه لازم است.');
+    if(p.options.filter(o=>o.isCorrect).length!==1)throw new Error('دقیقاً یک گزینهٔ صحیح انتخاب کنید.');
+  }
+  if(t.key==='connections'){
+    const rows=[...form.querySelectorAll('#rows .rowx')];
+    p.pairs=rows.map((r,i)=>{const [a,b]=r.querySelectorAll('input');return{leftValue:a.value.trim(),rightValue:b.value.trim(),order:i}}).filter(x=>x.leftValue&&x.rightValue);
+    if(p.pairs.length<2)throw new Error('حداقل دو جفت کامل لازم است.');
+  }
+  return p;
+}
+
+/* ================= دسته‌بندی‌ها ================= */
+async function vCats(){
+  await loadCats();
+  $('#view').innerHTML=`<div class="bar"><b class="grow" style="font-size:20px">دسته‌بندی‌ها</b><button class="btn" data-act="cnew">+ دسته‌بندی جدید</button></div>`+
+    (st.cats.length?st.cats.map(c=>`<div class="item"><div class="grow"><b>${esc(c.title)}</b><small>ترتیب ${fa(c.order)}${c.description?' · '+esc(c.description):''}</small></div>${badge(c.status)}
+      <button class="ic" data-act="cedit" data-id="${esc(c.id)}">✏️</button><button class="ic" data-act="cdel" data-id="${esc(c.id)}">🗑</button></div>`).join(''):'<div class="card empty">دسته‌بندی‌ای وجود ندارد.</div>');
+}
+function catForm(d){
+  const e=!!d;d=d||{};
+  return `<h3>${e?'ویرایش':'دسته‌بندی جدید'}</h3><form data-form="cat" ${e?`data-id="${esc(d.id)}"`:''}>
+    <label>عنوان</label><input name="title" required value="${esc(d.title)}">
+    <label>توضیح (اختیاری)</label><textarea name="description" rows="2">${esc(d.description)}</textarea>
+    <label>آدرس تصویر (اختیاری)</label><input name="imageUrl" dir="ltr" value="${esc(d.imageUrl)}">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label>ترتیب (اولویت)</label><input name="order" type="number" min="0" value="${esc(d.order)}"></div>
+    <div><label>وضعیت</label>${selHTML('status',STL,d.status||'PENDING')}</div></div>
+    <button class="btn" style="width:100%;margin-top:16px">${e?'ذخیره':'ایجاد'}</button></form>`;
+}
+
+/* ================= کدهای ورود ================= */
+async function vCodes(){
+  const q=new URLSearchParams({page:st.cpage,limit:20});
+  if(st.csearch)q.set('search',st.csearch);
+  if(st.cstatus)q.set('status',st.cstatus);
+  const r=await api('/access-codes?'+q),list=findArr(r)||[],pg=r.pagination||{};
+  st.codesShown=list.map(c=>c.code);
+  $('#view').innerHTML=`<div class="bar"><b class="grow" style="font-size:20px">کدهای ورود</b>
+    <button class="btn ghost sm" data-act="copycodes">کپی کدهای این صفحه</button><button class="btn" data-act="codenew">+ ساخت کد</button></div>
+    <div class="bar"><input data-f="csearch" placeholder="جستجوی کد…" value="${esc(st.csearch)}">
+    <select data-f="cstatus"><option value="">همهٔ وضعیت‌ها</option><option value="ACTIVE" ${st.cstatus==='ACTIVE'?'selected':''}>فعال</option><option value="INACTIVE" ${st.cstatus==='INACTIVE'?'selected':''}>غیرفعال</option></select></div>`+
+    (list.length?list.map(c=>`<div class="item"><div class="grow"><b dir="ltr" style="text-align:right;letter-spacing:.1em">${esc(c.code)}</b>
+      <small>${fa(c._count?.players??0)} استفاده${c.maxUses!=null?' از '+fa(c.maxUses):''}${c.expiresAt?' · انقضا '+new Date(c.expiresAt).toLocaleDateString('fa-IR'):''}</small></div>${badge(c.status)}
+      <button class="btn ghost sm" data-act="codetoggle" data-id="${esc(c.id)}" data-v="${c.status==='ACTIVE'?'INACTIVE':'ACTIVE'}">${c.status==='ACTIVE'?'غیرفعال کن':'فعال کن'}</button>
+      <button class="ic" data-act="codedel" data-id="${esc(c.id)}">🗑</button></div>`).join(''):'<div class="card empty">کدی پیدا نشد.</div>')+pager('cpage',pg);
+}
+const pager=(key,pg)=>pg.totalPages>1?`<div class="pager"><button class="btn ghost sm" data-act="page" data-k="${key}" data-v="${(pg.page||1)-1}" ${(pg.page||1)<=1?'disabled':''}>قبلی</button><span>${fa(pg.page)} از ${fa(pg.totalPages)}</span><button class="btn ghost sm" data-act="page" data-k="${key}" data-v="${(pg.page||1)+1}" ${(pg.page||1)>=pg.totalPages?'disabled':''}>بعدی</button></div>`:'';
+const codeForm=()=>`<h3>ساخت کد ورود</h3><form data-form="code">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+  <div><label>تعداد کد</label><input name="count" type="number" min="1" max="10000" value="100" required></div>
+  <div><label>طول کد (۴ تا ۱۲)</label><input name="length" type="number" min="4" max="12" value="6" required></div>
+  <div><label>حداکثر استفاده (اختیاری)</label><input name="maxUses" type="number" min="1"></div>
+  <div><label>وضعیت</label>${selHTML('status',{ACTIVE:'فعال',INACTIVE:'غیرفعال'},'ACTIVE')}</div></div>
+  <label>تاریخ انقضا (اختیاری)</label><input name="expiresAt" type="datetime-local">
+  <button class="btn" style="width:100%;margin-top:16px">ساخت</button></form>`;
+
+/* ================= بازیکنان ================= */
+async function vPlayers(){
+  const q=new URLSearchParams({page:st.ppage,limit:20});
+  if(st.psearch)q.set('search',st.psearch);
+  if(st.pcomp)q.set('completed',st.pcomp);
+  const r=await api('/players?'+q),list=findArr(r)||[],pg=r.pagination||{};
+  st.playersShown=list;
+  $('#view').innerHTML=`<div class="bar"><b class="grow" style="font-size:20px">بازیکنان</b></div>
+    <div class="bar"><input data-f="psearch" placeholder="جستجوی نام…" value="${esc(st.psearch)}">
+    <select data-f="pcomp"><option value="">همه</option><option value="true" ${st.pcomp==='true'?'selected':''}>تکمیل‌شده</option><option value="false" ${st.pcomp==='false'?'selected':''}>در حال مسابقه</option></select></div>`+
+    (list.length?list.map(p=>`<div class="item"><div class="grow"><b>${p.gender==='FEMALE'?'👩':p.gender==='MALE'?'👨':'•'} ${esc(p.username)}</b>
+      <small>${fa(p.score)} امتیاز · ${fa(p._count?.answers??0)} پاسخ${p.accessCode?.code?' · کد '+esc(p.accessCode.code):''}</small></div>
+      ${p.completed?'<span class="badge ACTIVE">تکمیل</span>':''}
+      <button class="ic" data-act="pedit" data-id="${esc(p.id)}">✏️</button><button class="ic" data-act="pdel" data-id="${esc(p.id)}">🗑</button></div>`).join(''):'<div class="card empty">بازیکنی پیدا نشد.</div>')+pager('ppage',pg);
+}
+const playerForm=d=>`<h3>ویرایش بازیکن</h3><form data-form="player" data-id="${esc(d.id)}">
+  <label>نام</label><input name="username" required value="${esc(d.username)}">
+  <label>امتیاز</label><input name="score" type="number" min="0" value="${esc(d.score)}" required>
+  <label>وضعیت مسابقه</label>${selHTML('completed',{false:'در حال مسابقه',true:'تکمیل‌شده (دیگر نمی‌تواند پاسخ دهد)'},!!d.completed)}
+  <button class="btn" style="width:100%;margin-top:16px">ذخیره</button></form>`;
+
+/* ================= انتشار آزمون ================= */
+async function fetchAllQ(){
+  return Promise.all(QT.map(t=>api(`/${t.path}${t.key==='puzzle'?'?limit=100':''}`).then(r=>findArr(r)||[]).catch(()=>[])));
+}
+function buildItems(sets){
+  const co=new Map(st.cats.map(c=>[c.id,c.order??0])),items=[];
+  st.cats.filter(c=>c.status!=='ACTIVE').forEach(c=>items.push({type:'category',id:c.id}));
+  QT.forEach((t,i)=>sets[i].filter(q=>q.status!=='ACTIVE')
+    .sort((a,b)=>(co.get(a.categoryId)??0)-(co.get(b.categoryId)??0)||(a.order??0)-(b.order??0))
+    .forEach(q=>items.push({type:t.key,id:q.id})));
+  return items;
+}
+async function vPublish(){
+  await loadCats();
+  const sets=await fetchAllQ(),items=buildItems(sets);
+  const rows=[['دسته‌بندی‌ها',st.cats],...QT.map((t,i)=>[t.label,sets[i]])];
+  $('#view').innerHTML=`<div class="card">
+    <h2 style="margin-top:0">انتشار و شروع آزمون</h2>
+    <p style="color:var(--muted);margin-top:0">با زدن دکمه، همهٔ دسته‌بندی‌ها و سؤال‌هایی که هنوز فعال نیستند، یک‌جا و به ترتیب (نوع سؤال، اولویت دسته، ترتیب سؤال) برای سرور فرستاده و فعال می‌شوند.</p>
+    <table><tr><th>بخش</th><th>کل</th><th>فعال</th><th>در انتظار</th></tr>
+    ${rows.map(([l,a])=>`<tr><td>${l}</td><td>${fa(a.length)}</td><td>${fa(a.filter(x=>x.status==='ACTIVE').length)}</td><td>${fa(a.filter(x=>x.status!=='ACTIVE').length)}</td></tr>`).join('')}</table>
+    <div class="prog" id="pubBar" style="display:none"><i></i></div><div id="pubTxt" style="font-size:13px;color:var(--muted)"></div>
+    <button class="btn gold" id="pubBtn" style="width:100%;margin-top:14px;font-size:17px;padding:14px" ${items.length?'':'disabled'}>🚀 انتشار همه و شروع آزمون${items.length?` (${fa(items.length)} مورد)`:''}</button>
+    ${items.length?'':'<p class="empty" style="padding:8px">همهٔ موارد فعال‌اند.</p>'}</div>`;
+  $('#pubBtn').onclick=()=>publish(items);
+}
+async function publish(items){
+  if(!confirm('همهٔ سؤال‌ها فعال و آزمون شروع شود؟'))return;
+  const btn=$('#pubBtn'),bar=$('#pubBar'),fill=$('i',bar),txt=$('#pubTxt');
+  btn.disabled=true;bar.style.display='block';fill.style.width='5%';txt.textContent='در حال ارسال به سرور…';
+  try{
+    try{
+      await api('/exam/publish',{method:'POST',body:{items}}); // یک‌جا و به ترتیب
+      fill.style.width='100%';
+    }catch(e){
+      if(e.status!==404&&e.status!==405)throw e;
+      // اگر مسیر یک‌جا هنوز در بک‌اند نیست: یکی‌یکی و به ترتیب
+      for(let i=0;i<items.length;i++){
+        const it=items[i],path=it.type==='category'?'/categories':'/'+QT.find(t=>t.key===it.type).path;
+        await api(`${path}/${it.id}`,{method:'PATCH',body:{status:'ACTIVE'}});
+        fill.style.width=Math.round((i+1)/items.length*100)+'%';
+        txt.textContent=`${fa(i+1)} از ${fa(items.length)}`;
+      }
+    }
+    toast('آزمون منتشر شد 🎉');
+    vPublish();
+  }catch(err){toast(err.message,'error');btn.disabled=false}
+}
+
+/* ================= رویدادها ================= */
+const ACT={
+  qtype:b=>{st.qt=b.dataset.v;go('q')},
+  qnew:()=>{openModal(qForm(QT.find(x=>x.key===st.qt)));prevPz()},
+  async qedit(b){const t=QT.find(x=>x.key===st.qt);const d=item(await api(`/${t.path}/${b.dataset.id}`));openModal(qForm(t,d));prevPz()},
+  async qdel(b){const t=QT.find(x=>x.key===st.qt);if(!confirm('این سؤال حذف شود؟'))return;await api(`/${t.path}/${b.dataset.id}`,{method:'DELETE'});toast('حذف شد');go('q')},
+  addopt:()=>$('#rows').insertAdjacentHTML('beforeend',optRow({})),
+  addpair:()=>$('#rows').insertAdjacentHTML('beforeend',pairRow({})),
+  rmrow:b=>b.closest('.rowx').remove(),
+  shuf:()=>prevPz(true),
+  cnew:()=>openModal(catForm()),
+  async cedit(b){openModal(catForm(item(await api(`/categories/${b.dataset.id}`))))},
+  async cdel(b){if(!confirm('این دسته‌بندی حذف شود؟'))return;await api(`/categories/${b.dataset.id}`,{method:'DELETE'});toast('حذف شد');go('cat')},
+  codenew:()=>openModal(codeForm()),
+  async codetoggle(b){await api(`/access-codes/${b.dataset.id}`,{method:'PATCH',body:{status:b.dataset.v}});go('code')},
+  async codedel(b){if(!confirm('این کد حذف شود؟'))return;await api(`/access-codes/${b.dataset.id}`,{method:'DELETE'});toast('حذف شد');go('code')},
+  async copycodes(){try{await navigator.clipboard.writeText((st.codesShown||[]).join('\n'));toast('کدها کپی شد')}catch{toast('کپی نشد','error')}},
+  async pedit(b){openModal(playerForm(item(await api(`/players/${b.dataset.id}`))))},
+  async pdel(b){if(!confirm('این بازیکن حذف شود؟'))return;await api(`/players/${b.dataset.id}`,{method:'DELETE'});toast('حذف شد');go('pl')},
+  page:b=>{st[b.dataset.k]=Math.max(1,Number(b.dataset.v));go(st.tab)},
+};
+function prevPz(force){
+  const w=$('#pzWord');if(!w)return;
+  const el=$('#pzTiles');el.innerHTML=w.value.trim()?shuffleWord(w.value.trim()).map(c=>`<span class="tile">${esc(c)}</span>`).join(''):'';
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  try{await ACT[b.dataset.act]?.(b)}catch(err){toast(err.message,'error')}
+});
+document.addEventListener('change',e=>{
+  const f=e.target.dataset?.f;if(!f)return;
+  st[f]=e.target.value;
+  if(f==='csearch'||f==='cstatus')st.cpage=1;
+  if(f==='psearch'||f==='pcomp')st.ppage=1;
+  go(st.tab);
+});
+
+$('#modal').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const form=e.target,kind=form.dataset.form,id=form.dataset.id,f=new FormData(form),btn=$('button:not([type=button])',form);
+  btn.disabled=true;
+  try{
+    if(kind==='q'){
+      const t=QT.find(x=>x.key===form.dataset.type),p=qPayload(form);
+      await api(id?`/${t.path}/${id}`:`/${t.path}`,{method:id?'PATCH':'POST',body:p});
+      closeModal();toast('ذخیره شد');go('q');
+    }else if(kind==='cat'){
+      const p={title:String(f.get('title')).trim(),status:f.get('status')},d=String(f.get('description')).trim(),img=String(f.get('imageUrl')).trim(),o=intOrU(f.get('order'));
+      if(d||id)p.description=d;if(img||id)p.imageUrl=img;if(o!==undefined)p.order=o;
+      await api(id?`/categories/${id}`:'/categories',{method:id?'PATCH':'POST',body:p});
+      closeModal();toast('ذخیره شد');go('cat');
+    }else if(kind==='code'){
+      const p={count:intOrU(f.get('count')),length:intOrU(f.get('length')),status:f.get('status')},mu=intOrU(f.get('maxUses')),ex=f.get('expiresAt');
+      if(mu!==undefined)p.maxUses=mu;
+      if(ex)p.expiresAt=new Date(ex).toISOString();
+      const r=await api('/access-codes',{method:'POST',body:p});
+      closeModal();toast(r.message||'کدها ساخته شد');st.cpage=1;go('code');
+    }else if(kind==='player'){
+      await api(`/players/${id}`,{method:'PATCH',body:{username:String(f.get('username')).trim(),score:intOrU(f.get('score')),completed:f.get('completed')==='true'}});
+      closeModal();toast('ذخیره شد');go('pl');
+    }
+  }catch(err){toast(err.message,'error');btn.disabled=false}
+});
+$('#modal').addEventListener('input',e=>{if(e.target.id==='pzWord')prevPz()});
+
+document.querySelectorAll('img.logo').forEach(i=>i.addEventListener('error',()=>{i.src=LOGO_FB},{once:true}));
+
+api('/me').then(enter).catch(()=>showLogin());
+})();
+</script>
+</body>
+</html>

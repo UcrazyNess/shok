@@ -1,0 +1,28 @@
+services:
+  app:
+    build:
+      context: .
+      extra_hosts:
+        - "nexus.ir:host-gateway"
+    container_name: shaukat_app
+    restart: always
+    environment:
+      - DATABASE_URL=file:./dev.db
+    volumes:
+      - .:/usr/src/app      
+      - /usr/src/app/node_modules
+      - ./uploads:/usr/src/app/uploads
+      - ./prisma:/usr/src/app/prisma # مونت کردن کل پوشه prisma به جای فقط تک‌فایل dev.db
+
+  nginx:
+    image: nginx:alpine
+    container_name: shaukat_nginx
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    depends_on:
+      - app عبور

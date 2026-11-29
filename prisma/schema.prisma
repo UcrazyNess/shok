@@ -1,0 +1,261 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// -------------------------
+// ADMIN
+// -------------------------
+
+model Admin {
+  id           String    @id @default(uuid())
+  username     String    @unique
+  mobile       String    @unique
+  password     String
+  lastLogoutAt DateTime?
+
+  accessCodes AccessCode[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -------------------------
+// CATEGORY
+// -------------------------
+
+model Category {
+  id          String  @id @default(uuid())
+  title       String
+  description String?
+  imageUrl    String?
+
+  status String @default("PENDING")
+  order  Int    @default(0)
+
+  trueFalseQuestions   TrueFalse[]
+  multiChoiceQuestions MultiChoice[]
+  connectionsQuestions Connections[]
+  puzzleQuestions      Puzzle[]
+  shortAnswerQuestions ShortAnswer[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -------------------------
+// TRUE / FALSE
+// -------------------------
+
+model TrueFalse {
+  id         String @id @default(uuid())
+  categoryId String
+
+  title       String
+  description String?
+  imageUrl    String?
+
+  correctAnswer Boolean
+  points        Int     @default(10)
+
+  status String @default("PENDING")
+  order  Int    @default(0)
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -------------------------
+// MULTIPLE CHOICE
+// -------------------------
+
+model MultiChoice {
+  id         String @id @default(uuid())
+  categoryId String
+
+  title       String
+  description String?
+  imageUrl    String?
+
+  points Int    @default(10)
+  status String @default("PENDING")
+  order  Int    @default(0)
+
+  category Category            @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  options  MultiChoiceOption[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MultiChoiceOption {
+  id         String @id @default(uuid())
+  questionId String
+
+  title     String
+  isCorrect Boolean @default(false)
+  order     Int     @default(0)
+
+  question MultiChoice @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+// -------------------------
+// CONNECTIONS
+// -------------------------
+
+model Connections {
+  id         String @id @default(uuid())
+  categoryId String
+
+  title       String
+  description String?
+  imageUrl    String?
+
+  points Int    @default(10)
+  status String @default("PENDING")
+  order  Int    @default(0)
+
+  category Category         @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  pairs    ConnectionPair[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ConnectionPair {
+  id         String @id @default(uuid())
+  questionId String
+
+  leftValue  String
+  rightValue String
+  order      Int    @default(0)
+
+  question Connections @relation(fields: [questionId], references: [id], onDelete: Cascade)
+}
+
+// -------------------------
+// PUZZLE
+// -------------------------
+
+model Puzzle {
+  id         String @id @default(uuid())
+  categoryId String
+
+  title       String
+  description String?
+  imageUrl    String?
+
+  answer String
+  config String?
+
+  points Int    @default(20)
+  status String @default("PENDING")
+  order  Int    @default(0)
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -------------------------
+// SHORT ANSWER
+// -------------------------
+
+model ShortAnswer {
+  id         String @id @default(uuid())
+  categoryId String
+
+  title       String
+  description String?
+  imageUrl    String?
+
+  correctAnswer   String
+  acceptedAnswers String?
+
+  points Int    @default(10)
+  status String @default("PENDING")
+  order  Int    @default(0)
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -------------------------
+// ACCESS CODES
+// -------------------------
+
+model AccessCode {
+  id String @id @default(uuid())
+
+  // Numeric code stored as String to preserve leading zeros
+  code String @unique
+
+  status String @default("ACTIVE")
+
+  maxUses   Int?
+  expiresAt DateTime?
+
+  createdById String
+  createdBy   Admin  @relation(fields: [createdById], references: [id])
+
+  players Player[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -------------------------
+// PLAYER
+// -------------------------
+
+model Player {
+  id String @id @default(uuid())
+
+  username   String
+  gender     String @default("MALE")
+  browserKey String @unique
+
+  accessCodeId String
+  accessCode   AccessCode @relation(fields: [accessCodeId], references: [id])
+
+  score        Int      @default(0)
+  completed    Boolean  @default(false)
+  lastActiveAt DateTime @default(now())
+
+  answers PlayerAnswer[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// -------------------------
+// PLAYER ANSWERS
+// -------------------------
+
+model PlayerAnswer {
+  id String @id @default(uuid())
+
+  playerId     String
+  questionType String
+  questionId   String
+
+  answer       String
+  isCorrect    Boolean @default(false)
+  earnedPoints Int     @default(0)
+
+  answeredAt DateTime @default(now())
+
+  player Player @relation(fields: [playerId], references: [id], onDelete: Cascade)
+
+  @@unique([playerId, questionType, questionId])
+  @@index([questionId, questionType])
+}

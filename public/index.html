@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>مسابقهٔ بزرگ میلاد حضرت زهرا (س)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+        <symbol id="rose" viewBox="0 0 60 60">
+            <ellipse cx="11" cy="47" rx="11" ry="5" transform="rotate(-30 11 47)" fill="#168653" />
+            <ellipse cx="49" cy="47" rx="11" ry="5" transform="rotate(30 49 47)" fill="#168653" />
+            <circle cx="30" cy="29" r="22" fill="#F2C6D0" stroke="#d9738f" stroke-width="1.5" />
+            <circle cx="30" cy="29" r="15" fill="#eba3b6" stroke="#d9738f" stroke-width="1.2" />
+            <circle cx="30" cy="29" r="8.5" fill="#d9738f" />
+            <path d="M30 24c4 0 6 3 5 6s-5 5-8 3" fill="none" stroke="#a8456a" stroke-width="1.6"
+                stroke-linecap="round" />
+        </symbol>
+    </svg>
+    <div class="petals" id="petals" aria-hidden="true"></div>
+
+    <header class="hero">
+        <div class="hero-roses" aria-hidden="true">
+            <svg class="rose r1" viewBox="0 0 60 60">
+                <use href="#rose" />
+            </svg>
+            <svg class="rose r2" viewBox="0 0 60 60">
+                <use href="#rose" />
+            </svg>
+            <svg class="rose r3" viewBox="0 0 60 60">
+                <use href="#rose" />
+            </svg>
+        </div>
+        <svg class="garland" viewBox="0 0 800 110" aria-hidden="true">
+            <path d="M-10,12 Q200,76 400,12 Q600,76 810,12" fill="none" stroke="#E5B85C" stroke-width="3.5"
+                stroke-linecap="round" />
+            <path d="M-10,12 Q200,76 400,12 Q600,76 810,12" fill="none" stroke="#fff8ee" stroke-width="1.2"
+                stroke-dasharray="3 7" opacity=".7" />
+            <g id="flags"></g>
+        </svg>
+        <svg class="figure" viewBox="0 0 100 190" aria-hidden="true">
+            <defs>
+                <radialGradient id="halo">
+                    <stop offset="0" stop-color="#E5B85C" stop-opacity=".55" />
+                    <stop offset="1" stop-color="#E5B85C" stop-opacity="0" />
+                </radialGradient>
+                <linearGradient id="chd" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#168653" />
+                    <stop offset="1" stop-color="#05452a" />
+                </linearGradient>
+            </defs>
+            <circle cx="50" cy="42" r="46" fill="url(#halo)" />
+            <path
+                d="M50 8c-15 0-24 11-24 26 0 9 2 15-3 25C16 74 8 100 5 130c-2 20-3 40-3 58h96c0-18-1-38-3-58-3-30-11-56-18-71-5-10-3-16-3-25C74 19 65 8 50 8z"
+                fill="url(#chd)" stroke="#E5B85C" stroke-width="2" />
+            <path d="M50 20c-9 0-15 7-15 17s6 18 15 18 15-8 15-18-6-17-15-17z" fill="#FFF8EE" />
+            <path d="M50 14c-12 0-20 8-21 21 3-9 10-14 21-14s18 5 21 14c-1-13-9-21-21-21z" fill="#05452a" />
+            <path d="M30 98c8 16 12 40 11 88M70 98c-8 16-12 40-11 88M50 62v124" stroke="#05452a" stroke-width="1.4"
+                fill="none" opacity=".55" />
+            <g fill="#F2C6D0">
+                <circle cx="22" cy="172" r="3.2" />
+                <circle cx="50" cy="178" r="3.2" />
+                <circle cx="78" cy="172" r="3.2" />
+            </g>
+            <g fill="#E5B85C">
+                <circle cx="36" cy="150" r="2" />
+                <circle cx="64" cy="150" r="2" />
+                <circle cx="50" cy="130" r="2" />
+            </g>
+        </svg>
+        <div class="arch"><img id="logo" src="/assets/logo.png" alt="لوگوی هیئت"></div>
+        <div class="sub">میلاد بانوی دو عالم، حضرت فاطمهٔ زهرا (س) مبارک</div>
+        <div class="ribbon">🌹 روز مادر بر همهٔ مادران مبارک 🌹</div>
+        <h1>مسابقهٔ بزرگ میلاد</h1>
+        <p>پنج مرحله، یکی پس از دیگری باز می‌شود</p>
+    </header>
+
+    <main class="wrap">
+        <!-- ورود: همین‌جا در صفحه، بدون رفتن به صفحهٔ دیگر -->
+        <form id="regForm" class="card reg" autocomplete="off">
+            <h2>شروع مسابقه</h2>
+            <p>نام و کد ورود را بنویس؛ مسابقه همین‌جا شروع می‌شود.</p>
+            <label for="username">نام شما</label>
+            <input id="username" name="username" required maxlength="40">
+            <label id="genderLbl">جنسیت</label>
+            <div class="seg" role="radiogroup" aria-labelledby="genderLbl">
+                <label><input type="radio" name="gender" value="FEMALE" required><span>👩 خانم</span></label>
+                <label><input type="radio" name="gender" value="MALE" required><span>👨 آقا</span></label>
+            </div>
+            <label for="accessCode">کد ورود</label>
+            <input id="accessCode" name="accessCode" inputmode="numeric" pattern="\d{4,12}" required>
+            <p class="err" id="regError" role="alert"></p>
+            <button class="btn block" id="regBtn">شروع مسابقه</button>
+        </form>
+
+        <div id="contest" class="hidden">
+            <div class="card me-bar" style="display:block">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                    <b id="playerName"></b>
+
+                </div>
+                <div class="prog"><i id="progBar"></i></div>
+                <div class="prog-t" id="progText"></div>
+            </div>
+            <div id="topicsView">
+                <h3 class="stage-h">یک موضوع انتخاب کن</h3>
+                <p class="hint">هر موضوع نقشهٔ خودش را دارد. با پاسخ دادن به هر سؤال، سؤال بعدی روی نقشه باز می‌شود.</p>
+                <div class="topics" id="topics"></div>
+            </div>
+            <div id="mapView" class="hidden">
+                <div class="map-head"><button class="btn ghost" id="backBtn" type="button">‹ همهٔ موضوع‌ها</button><b
+                        id="topicTitle"></b></div>
+                <div class="card map" id="map"></div>
+            </div>
+        </div>
+
+        <section class="block" id="dedicSection">
+            <div class="card dedic">
+                <svg class="rose d1" viewBox="0 0 60 60" aria-hidden="true">
+                    <use href="#rose" />
+                </svg>
+                <svg class="rose d2" viewBox="0 0 60 60" aria-hidden="true">
+                    <use href="#rose" />
+                </svg>
+                <svg class="rose d3" viewBox="0 0 60 60" aria-hidden="true">
+                    <use href="#rose" />
+                </svg>
+                <svg class="rose d4" viewBox="0 0 60 60" aria-hidden="true">
+                    <use href="#rose" />
+                </svg>
+                <h2>تقدیم به مادران</h2>
+                <p>مادر، آغوش اول و دعای همیشه‌است. روز مادر و میلاد حضرت زهرا (س)، الگوی همهٔ مادران، بر شما مبارک.</p>
+            </div>
+        </section>
+
+        <section class="block" id="aboutSection">
+            <h2>دربارهٔ هیئت</h2>
+            <div class="card">
+                <p id="aboutText" style="margin:0;font-size:15px">اینجا معرفی کوتاهی از هیئت بنویسید: تاریخچه، هدف و
+                    برنامه‌های هیئت.</p>
+                <div class="about-rows" id="aboutRows"></div>
+            </div>
+        </section>
+
+        <section class="block" id="nazrSection">
+            <h2>جمع‌آوری نذورات</h2>
+            <div class="card nazr">
+                <div class="nazr-text">
+                    <h3>چادرت را بتکان،<br>روزی ما را برسان</h3>
+                    <p>برای کمک به برگزاری مراسم، می‌توانید به شمارهٔ کارت روبه‌رو واریز کنید.</p>
+                </div>
+                <div class="bank" aria-label="کارت بانکی">
+                    <div class="bank-top"><span id="bankName"></span><span class="chip"></span></div>
+                    <div class="bank-num" id="bankNum"></div>
+                    <div class="bank-bot"><span id="bankHolder"></span><button class="copy" id="copyBtn"
+                            type="button">کپی شمارهٔ کارت</button></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="block">
+            <h2>سؤالات متداول</h2>
+            <details>
+                <summary>کد ورود را از کجا بگیرم؟</summary>
+                <p>کد ورود را مسئولان هیئت در اختیارتان می‌گذارند.</p>
+            </details>
+            <details>
+                <summary>چرا مرحلهٔ بعد قفل است؟</summary>
+                <p>هر مرحله پس از پاسخ دادن به همهٔ سؤال‌های مرحلهٔ قبل باز می‌شود.</p>
+            </details>
+            <details>
+                <summary>می‌توانم پاسخ را عوض کنم؟</summary>
+                <p>خیر، هر سؤال فقط یک بار پاسخ داده می‌شود.</p>
+            </details>
+            <details>
+                <summary>اگر صفحه را ببندم چه می‌شود؟</summary>
+                <p>پاسخ‌های ثبت‌شده می‌مانند و از همان‌جا ادامه می‌دهید، به شرط اینکه از همان مرورگر وارد شوید.</p>
+            </details>
+        </section>
+        <footer>🌹 میلاد حضرت زهرا (س) و روز مادر مبارک 🌹</footer>
+    </main>
+
+    <div class="sheet hidden" id="sheet" role="dialog" aria-modal="true" aria-label="سؤال">
+        <div class="sheet-box" id="sheetBox">
+            <button class="sheet-x" id="sheetX" type="button" aria-label="بستن">✕</button>
+            <div id="sheetQ"></div>
+            <div id="sheetNav"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+    <script type="module" src="js/app.js"></script>
+
+</body>
+
+</html>
